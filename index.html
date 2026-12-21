@@ -1,0 +1,360 @@
+<!doctype html><html lang="ja" translate="no"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新規受注状況 ｜ 共有Excel閲覧</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f8;color:#183a48;font:14px/1.55 "Yu Gothic UI",Meiryo,sans-serif}
+header,nav,aside{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#123746;color:white;padding:13px 2.2%;letter-spacing:.09em}
+header small{margin-left:auto;color:#acf2e2}
+main{padding:16px 2.2%}h1{font-size:22px;margin:0 auto 0 0}p{color:#466273;margin:10px 0}
+button,select,input{background:white;border:1px solid #adbfca;color:inherit;border-radius:6px;font:inherit;padding:7px 11px;max-width:100%}button,select{cursor:pointer}button:hover{background:#e0f5ef}
+
+
+
+
+#status{font-weight:600;color:#006f62}#status.bad{color:#a12f18}
+aside{padding:8px 0}aside span{margin-left:auto}#summary{background:white;border:1px solid #d4dfe4;padding:10px 14px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+article{max-height:calc(100vh - 285px);min-height:260px;overflow:auto;background:white;border:1px solid #788b94}
+table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;min-width:1270px;color:#14222c;font-size:13px;text-align:center}
+th,td{border-right:1px solid #aab6bc;border-bottom:1px solid #aab6bc;padding:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+thead{position:sticky;top:0;z-index:3}th{background:#daeeeb;height:40px}thead tr:first-child th,tbody th{background:#edf2f4;font:12px Arial;color:#526876;height:22px}
+tbody th{position:sticky;left:0}td{height:70px;line-height:1.35}tr:hover td{background:#f2fcf8}
+.num{text-align:right;font-variant-numeric:tabular-nums}.text{text-align:left}.negative{color:#b32727}.photo{padding:2px}
+img{display:block;width:100%;height:65px;object-fit:contain;cursor:zoom-in}
+dialog{max-width:94vw;border:none;border-radius:10px;padding:12px}dialog::backdrop{background:#0f2236ad}dialog img{height:auto;max-height:78vh;max-width:88vw;cursor:zoom-out}
+[hidden]{display:none!important}
+@media(max-width:700px){main{padding:10px}h1{font-size:18px}header small{margin-left:0}article{max-height:64vh}}
+#choose{background:white;margin:30px auto 16px;padding:48px 18px;text-align:center;max-width:790px;border-radius:12px;border:2px dashed #81afa6}
+#choose h2{font-size:22px;margin:14px 0 4px}
+#badge{display:inline-block;padding:9px 12px;background:#e0f4ec;color:#11604d;font-weight:bold;border-radius:8px}
+#choose p{line-height:1.9;margin:12px auto 20px}
+#choose small{color:#54707a}
+.primary{background:#00756a;border-color:#00756a;color:white;font-weight:600;padding:9px 17px}
+.primary:hover{background:#09534e}
+#source{justify-content:center}#source span{margin:0 auto 0 0}
+#source span:empty{display:none}
+#hint{text-align:center}#hint.bad{color:#a5331f;font-weight:bold}
+.loaded #hint{text-align:left}
+.over #choose,.over article{outline:3px solid #008272;background:#e6f7f0}
+button:disabled{opacity:.5}
+@media(max-width:650px){#choose{padding:22px 10px}#choose h2{font-size:18px}button{margin:2px}}
+@media print{body{display:none}}
+</style></head><body>
+<header><b>受注管理　／　社内共有</b><small>Excelは端末内で処理　・　外部送信なし</small></header>
+<main>
+<nav><h1>新規受注状況</h1><b id="status" role="status"></b>
+<button id="reload" hidden>最新を確認</button><button class="primary" id="export" hidden>写真付きExcelを保存</button><button id="close" hidden>閉じる</button></nav>
+<section id="choose">
+<div id="badge">XLSX</div><h2>共有フォルダのExcelを開く</h2>
+<p>社内の共有フォルダから新規受注状況の原本を選んでください。<br>ファイルをここにドロップしても開けます。</p>
+<button class="primary" id="resume" hidden>前回のExcelを開く</button>
+<button class="primary" id="pick">Excelを選択</button>
+<input type="file" id="fallback" accept=".xlsx" hidden>
+<p><label><input type="checkbox" id="remember"> この端末にファイルの参照先を記憶する</label></p>
+<small>専用端末でのみ有効にしてください。ブックの内容はブラウザに保存しません。</small>
+</section>
+<aside id="source"><span id="details"></span><button id="change" hidden>選び直す</button><button id="forget" hidden>参照先を解除</button></aside>
+<p id="hint" role="status">管理者は共有フォルダの同じExcelを更新してください。GitHubの更新は不要です。</p>
+
+<div id="content" hidden>
+<div id="summary" translate="no"></div>
+<aside><input id="q" autocorrect="off" placeholder="品番・品名などで検索" spellcheck="false" autocomplete="off" aria-label="原本内検索">
+<select id="filter" aria-label="受注状況"><option value="">全ての状況</option><option value="受注確定">受注確定</option><option value="blank">空欄</option></select><button id="reset">全件表示</button><span id="count"></span></aside>
+<article id="scroller"><table><colgroup id="cols"></colgroup><thead id="head"></thead><tbody id="list"></tbody></table></article>
+<p>左端の数字はExcelの行番号です。写真をクリックすると拡大できます。金額・数式は原本の最終保存時の値です。</p>
+</div></main>
+<dialog id="zoom"><button id="back">閉じる</button>　<b id="caption"></b><img id="big" alt="形状写真"></dialog>
+<script>
+'use strict'
+const $=x=>document.getElementById(x),letters='ABCDEFGHIJKLMNO',clean=x=>String(x??'').normalize('NFKC').replace(/\s/g,'')
+let urls=[],book=null,busy=false
+async function openBook(buf){
+ const v=new DataView(buf),u=i=>v.getUint16(i,true),w=i=>v.getUint32(i,true)
+ let end=buf.byteLength-22
+ while(end>0&&w(end)!==0x06054b50)end--
+ if(!end)throw 0
+ const entries=new Map(),dec=new TextDecoder()
+ for(let p=w(end+16),j=0;j<u(end+10);j++){
+ if(w(p)!==0x02014b50)throw 0
+ const name=dec.decode(new Uint8Array(buf,p+46,u(p+28)))
+ entries.set(name,p);p+=46+u(p+28)+u(p+30)+u(p+32)
+ }
+ async function bytes(path){
+ let p=entries.get(path);if(!p||w(p+24)>20000000)throw 0
+ let l=w(p+42),a=l+30+u(l+26)+u(l+28)
+ let b=buf.slice(a,a+w(p+20))
+ if(u(p+10)===8)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()
+ if(b.byteLength!==w(p+24))throw 0
+ return b
+ }
+ async function xml(name){
+ let b=await bytes('xl/'+name)
+ let x=new DOMParser().parseFromString(dec.decode(b),'application/xml')
+ if(x.querySelector('parsererror'))throw 0
+ return x
+ }
+
+ const has=n=>entries.has('xl/'+n),nodes=(x,t)=>Array.from(x.getElementsByTagNameNS('*',t))
+ let ss=has('sharedStrings.xml')?nodes(await xml('sharedStrings.xml'),'si').map(strings):[]
+ function strings(e){return nodes(e,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')}
+ let sheet=await xml('worksheets/sheet1.xml'),cells=new Map(),refs=new Map()
+ 
+ const styles=nodes(nodes(await xml('styles.xml'),'cellXfs')[0],'xf')
+ for(let c of nodes(sheet,'c')){
+ const ref=c.getAttribute('r');if(!/^[A-O]\d+$/.test(ref))continue
+ let val=nodes(c,'v')[0]?.textContent||'',type=c.getAttribute('t')
+ if(type==='s')val=ss[+val]||''
+ if(type==='inlineStr')val=strings(c)
+ if(type==='e'&&ref[0]==='G')val=''
+ if(!type||type==='n'){
+
+ const fmt=Number(styles[Number(c.getAttribute('s')||0)]?.getAttribute('numFmtId'))
+ if(val&&[176,177,178,179].includes(fmt)){
+ const digits=fmt===176?0:2,neg=+val<0&&(fmt===177||fmt===178)
+ val=(neg?'(':'')+(neg?Math.abs(+val):+val).toLocaleString('ja-JP',{useGrouping:[176,178].includes(fmt),minimumFractionDigits:digits,maximumFractionDigits:digits})+(neg?')':'')
+ }
+ }
+ cells.set(ref,val)
+ if(c.hasAttribute('vm')&&ref[0]==='G')refs.set(+ref.slice(1),+c.getAttribute('vm')-1)
+ }
+ if(clean(cells.get('E4'))!=='品番/品名'||clean(cells.get('H4'))!=='状況')throw 0
+ return {sheet,cells,refs,has,xml,bytes,nodes}
+}
+async function readOriginal(buf){
+ const {sheet,cells,refs,has,xml,bytes,nodes}=await openBook(buf)
+ if(cells.get('A4')==='明細記号'||clean(cells.get('O4'))!=='単価')throw 0
+ const pics=new Map(),groups=new Map(),used=new Set(),out=[]
+ const attr=(e,k)=>e.getAttribute(k),rid=(e,k)=>e.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships',k)
+ async function relations(path){
+ return new Map(nodes(await xml(path),'Relationship').map(e=>[attr(e,'Id'),attr(e,'Target')]))
+ }
+ async function add(row,target){
+ if(!target||! /^(?:\.\.\/|\/xl\/)media\/[\w.-]+\.(png|jpg|jpeg|gif|webp)$/i.test(target))throw 0
+ let bin=await bytes('xl/media/'+target.split('/').pop())
+ let url=URL.createObjectURL(new Blob([bin],{type:'image/'+target.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg')}))
+ urls.push(url);if(!pics.has(row))pics.set(row,[]);pics.get(row).push(url)
+ }
+ if(refs.size){
+ const md=await xml('metadata.xml'),value=nodes(nodes(md,'valueMetadata')[0],'bk'),future=nodes(md,'rvb')
+ const rich=nodes(await xml('richData/rdrichvalue.xml'),'rv'),rels=nodes(await xml('richData/richValueRel.xml'),'rel'),paths=await relations('richData/_rels/richValueRel.xml.rels')
+ for(let [row,id] of refs){
+ let index=+attr(nodes(value[id],'rc')[0],'v'),rv=+attr(future[index],'i')
+ let rel=+nodes(rich[rv],'v')[0].textContent
+ await add(row,paths.get(rid(rels[rel],'id')))
+ }
+ }
+ if(has('drawings/drawing1.xml')){
+ const paths=await relations('drawings/_rels/drawing1.xml.rels')
+ for(let e of (await xml('drawings/drawing1.xml')).documentElement.children){
+ let from=nodes(e,'from')[0],pic=nodes(e,'blip')[0]
+ if(from&&pic&&+nodes(from,'col')[0].textContent===6)await add(+nodes(from,'row')[0].textContent+1,paths.get(rid(pic,'embed')))
+ }
+ }
+ for(let m of nodes(sheet,'mergeCell')){
+ let a=attr(m,'ref').match(/^G(\d+):G(\d+)$/)
+ if(a&&+a[2]-a[1]<3000)for(let j=+a[1];j<=+a[2];j++)groups.set(j,+a[1])
+ }
+
+ const end=Math.max(...Array.from(cells.keys()).filter(k=>k[0]==='E'&&clean(cells.get(k))).map(k=>Number(k.slice(1))))
+ if(end<5||end>3004)throw 0
+ for(let row=5;row<=end;row++){
+ const group=groups.get(row)
+ out.push({row,group,pics:pics.get(group||row)||[],v:Array.from(letters,c=>cells.get(c+row)||'')})
+ }
+ return {out,cells}
+}
+
+function clearView(){
+ if($('zoom').open)$('zoom').close()
+ $('big').removeAttribute('src');$('caption').textContent=''
+ $('list').replaceChildren();$('head').replaceChildren();$('cols').replaceChildren()
+ for(const u of urls)URL.revokeObjectURL(u)
+ urls=[];book=null
+ $('q').value=$('filter').value=$('summary').textContent=$('count').textContent=''
+ $('content').hidden=$('close').hidden=true;$('hint').hidden=false
+ document.body.classList.remove('loaded');$('status').className='';$('status').textContent=''
+}
+function render(){
+ const q=clean($('q').value).toUpperCase(),f=$('filter').value
+ const list=book.out.filter(r=>(!f||clean(r.v[7])===(f==='blank'?'':f))&&(!q||r.v.some(x=>clean(x).toUpperCase().includes(q))))
+ const groups=new Map()
+ for(const r of list)if(r.group)groups.set(r.group,(groups.get(r.group)||0)+1)
+ $('list').replaceChildren()
+ for(const r of list){
+ const tr=$('list').insertRow(),h=document.createElement('th')
+ h.textContent=r.row;tr.append(h)
+ for(let i=0;i<15;i++){
+ if(i===6&&r.group&&!groups.has(r.group))continue
+ const cell=tr.insertCell();cell.textContent=r.v[i]
+ if([4,11].includes(i))cell.className='text'
+ if([5,10,14].includes(i))cell.className='num'+(r.v[i].startsWith('(')?' negative':'')
+ if(i!==6)continue
+ cell.className='photo'
+ if(r.group){cell.rowSpan=groups.get(r.group);groups.delete(r.group)}
+ for(const url of r.pics){
+ const img=new Image();img.src=url;img.alt='形状（'+(r.group||r.row)+'行目）'
+ img.style.height=(65*cell.rowSpan)+'px'
+ img.onclick=()=>{$('big').src=url;$('caption').textContent=img.alt;$('zoom').showModal()}
+ img.onerror=()=>{$('status').textContent='表示できない写真があります。原本を確認してください。';$('status').className='bad'}
+ cell.append(img)
+ }
+ }
+ }
+ $('count').textContent=list.length+' / '+book.out.length+' 明細'
+ $('scroller').scrollTop=0
+}
+function show(){
+ const {cells,out}=book
+ const widths=[41,36,68,76,88,210,84,128,70,66,66,77,200,78,25,99]
+ const top=$('head').insertRow(),bottom=$('head').insertRow()
+ widths.forEach((w,i)=>{
+ let col=document.createElement('col');col.style.width=w+'px';$('cols').append(col)
+ let letter=document.createElement('th');letter.textContent=letters[i-1]||'';top.append(letter)
+ if(i===10||i===11)return
+ let h=document.createElement('th');if(i===9)h.colSpan=3
+ h.textContent=i?cells.get(letters[i-1]+'4')||'':'4';bottom.append(h)
+ })
+ $('summary').textContent=Array.from(letters,c=>cells.get(c+'2')).filter(Boolean).join('　')
+ $('summary').hidden=!$('summary').textContent
+ $('status').textContent='全 '+out.length+' 件　受注確定 '+out.filter(r=>clean(r.v[7])==='受注確定').length+' 件　写真 '+urls.length+' 点'
+ $('hint').hidden=true;$('content').hidden=$('close').hidden=false;document.body.classList.add('loaded')
+ render()
+}
+let ref=null,stored=null,original=null,stamp='',job=0,last=Date.now()
+const hide=(id,b=true)=>$(id).hidden=b
+const message=(v,bad=false)=>{$('hint').hidden=false;$('hint').textContent=v;$('hint').className=bad?'bad':''}
+const canRemember=!!(window.showOpenFilePicker&&window.indexedDB)
+const dbName='orders-link-v1-'+location.pathname
+function linkDB(method,handle){
+ return new Promise((ok,no)=>{
+ const req=indexedDB.open(dbName,1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('link')
+ req.onerror=req.onblocked=()=>no()
+ req.onsuccess=()=>{
+ const db=req.result
+ try{
+ const t=db.transaction('link',method==='get'?'readonly':'readwrite'),s=t.objectStore('link')
+ const r=method==='put'?s.put(handle,'book'):method==='get'?s.get('book'):s.delete('book')
+ t.oncomplete=()=>{db.close();ok(r.result)}
+ t.onabort=()=>{db.close();no()}
+ }catch(e){db.close();no(e)}
+ }
+ })
+}
+function controls(){
+ hide('choose',!!book);hide('export',!book);hide('close',!book);hide('reload',!book||!ref)
+ hide('change',!book);hide('resume',!stored);hide('forget',!stored)
+ for(let id of ['export','pick','resume','change','reload','forget','remember'])$(id).disabled=busy
+}
+function clearData(){
+ clearView();original=null;ref=null;stamp='';$('details').textContent='';$('status').textContent='';$('fallback').value=''
+}
+function closeBook(){
+ job++;busy=false;clearData();controls();message('原本を閉じました。')
+}
+function fileStamp(f){return f.lastModified+'_'+f.size}
+function asText(f){return f.name+'　／　更新日時 '+new Date(f.lastModified).toLocaleString('ja-JP')}
+function failure(e){
+ if(e?.name==='AbortError')return
+ const err={NotAllowedError:'ファイルの読み取りが許可されていません。',NotFoundError:'ファイルが見つかりません。',NotReadableError:'ファイルを読めません。Excelの保存完了後に再試行してください。',SecurityError:'このブラウザでは参照先を開けません。'}
+ message((err[e?.name]||'指定書式の写真付きExcel（.xlsx）を確認してください。')+' 共有フォルダから選び直すこともできます。',true)
+}
+async function openFile(h,file,auto=false){
+ if(busy)return
+ const j=++job
+ busy=true;controls()
+ try{
+ if(h){
+ let mode=await h.queryPermission({mode:'read'})
+ if(mode!=='granted'&&!auto)mode=await h.requestPermission({mode:'read'})
+ if(mode!=='granted'){message('「前回のExcelを開く」から読み取りを許可してください。');return}
+ file=await h.getFile()
+ }
+ if(j!==job)return
+ if(auto&&book&&fileStamp(file)===stamp)return
+ if(!file||!/\.xlsx$/i.test(file.name)||file.name.startsWith('~$')||file.size>50000000)throw 0
+ message('写真と明細を読み込んでいます…')
+ const buf=await file.arrayBuffer()
+ if(j!==job)return
+ clearData()
+ const parsed=await readOriginal(buf)
+ if(j!==job){clearData();return}
+ book=parsed;ref=h;original=buf;stamp=fileStamp(file);last=Date.now()
+ show();$('details').textContent=asText(file)
+ let note=h?'表示中は1分ごとに更新を確認します。':'今回のみの読み込みです。更新後は再度選択してください。'
+ if(!auto&&canRemember){
+ try{
+ if(h&&$('remember').checked){await linkDB('put',h);stored=h}
+ else if(stored){await linkDB('delete');stored=null}
+ }catch{note='参照先を記憶できませんでした。次回は再度選択してください。'}
+ }
+ if(j===job)message(note)
+ }catch(e){
+ if(j!==job)return
+ if(auto&&book){message('自動確認ができません。表示中の内容は前回取得時点です。「最新を確認」を押してください。',true);return}
+ if(!book)clearData()
+ failure(e)
+ }finally{if(j===job){busy=false;controls()}}
+}
+async function choose(){
+ if(!window.showOpenFilePicker)return $('fallback').click()
+ try{
+ const [h]=await window.showOpenFilePicker({multiple:false,types:[{description:'写真付き受注原本',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]})
+ if(h)await openFile(h)
+ }catch(e){
+ if(e.name!=='AbortError'){failure(e);$('fallback').click()}
+ }
+}
+$('pick').onclick=$('change').onclick=choose
+$('resume').onclick=()=>openFile(stored)
+$('reload').onclick=()=>openFile(ref)
+$('fallback').onchange=e=>{const f=e.target.files[0];if(f)openFile(null,f)}
+$('forget').onclick=async()=>{
+ try{await linkDB('delete');stored=null;$('remember').checked=false;closeBook();message('記憶した参照先を解除しました。')}
+ catch{message('解除できませんでした。ブラウザのサイトデータを確認してください。',true)}
+}
+$('export').onclick=()=>{
+ if(!original||!book)return
+ if(!confirm('P列以降・別シート・数式・写真を含む原本全体をコピーします。社内の許可された保管場所に保存してください。'))return
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([original],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
+ a.href=url;a.download='新規受注状況_原本コピー.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+window.ondragover=e=>{e.preventDefault();document.body.classList.add('over')}
+window.ondragleave=()=>document.body.classList.remove('over')
+window.ondrop=async e=>{
+ e.preventDefault();document.body.classList.remove('over')
+ if(e.dataTransfer.files.length!==1)return message('Excelを1つずつ選んでください。',true)
+ const f=e.dataTransfer.files[0],item=e.dataTransfer.items[0]
+ let h=null
+ try{h=await item.getAsFileSystemHandle()}catch{}
+ await openFile(h?.kind==='file'?h:null,f)
+}
+$('close').onclick=closeBook
+$('back').onclick=$('big').onclick=()=>$('zoom').close()
+$('reset').onclick=()=>{$('q').value=$('filter').value='';render()}
+$('q').oninput=$('filter').onchange=render
+window.addEventListener('pagehide',closeBook)
+for(const name of ['pointerdown','keydown','wheel','touchstart'])window.addEventListener(name,()=>last=Date.now(),{passive:true})
+function check(){
+ if(!book||busy)return
+ if(Date.now()-last>=900000){closeBook();return}
+ if(ref&&!document.hidden&&!$('zoom').open)openFile(ref,null,true)
+}
+setInterval(check,60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
+async function init(){
+ $('remember').disabled=!canRemember
+ controls()
+ if(!canRemember){$('remember').parentElement.hidden=true;return}
+ const j=job
+ try{
+ const h=await linkDB('get')
+ if(j!==job||!h)return
+ stored=h;$('remember').checked=true;controls()
+ if(await h.queryPermission({mode:'read'})==='granted'&&j===job)await openFile(h,null,true)
+ else if(j===job)message('前回のファイルを開くには読み取りの許可が必要です。')
+ }catch{if(j===job)message('Excelを選択してください。ブラウザ設定により参照先を記憶できないことがあります。')}
+}
+init()
+</script></body></html>
