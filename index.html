@@ -2,47 +2,47 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>新規受注状況</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#19374a;font:14px/1.6 "Yu Gothic UI",Meiryo,sans-serif}
-header,nav,aside,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-header{background:#123646;color:#fff;padding:12px 2.4%;font-weight:bold;letter-spacing:2px}header b{color:#8ee2cd}header small{margin-left:auto;letter-spacing:0}
-main{padding:16px 2.4%}h1{font-size:24px;letter-spacing:.05em;margin:0 auto 0 0}p{margin:8px 0;color:#465e6e}
-input,button,select{font:inherit;color:inherit;border:1px solid #bbcbd3;border-radius:6px;padding:8px 12px;background:#fff;max-width:100%}
+:root{--fs:22px}html{font-size:var(--fs)}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#19374a;font:1rem/1.5 "Yu Gothic UI",Meiryo,sans-serif}
+header,nav,aside,.row{display:flex;gap:.5em;align-items:center;flex-wrap:wrap}
+header{background:#123646;color:#fff;padding:.4em 1.5%;font-weight:bold;letter-spacing:2px}header b{color:#8ee2cd}header small{margin-left:auto;letter-spacing:0;font-size:.8rem}
+main{padding:.6em 1.5%}h1{font-size:1.4rem;letter-spacing:.05em;margin:0 auto 0 0}p{margin:.4em 0;color:#465e6e}
+input,button,select{font:inherit;color:inherit;border:1px solid #bbcbd3;border-radius:8px;padding:.35em .7em;min-height:2.4em;background:#fff;max-width:100%}
 button{cursor:pointer;font-weight:600}button:hover{border-color:#008472}button:disabled{opacity:.5;cursor:default}
 .go{background:#007567;color:#fff;border-color:#007567}.bad{color:#ab331c}.danger{background:#b3361f;color:#fff;border-color:#b3361f}
-nav{margin:6px 0 12px}#info{font-weight:bold;color:#007567}#note{min-height:24px;font-weight:600}#note.bad{color:#ab331c}
-details{background:#fff;border:1px solid #d3dee4;border-radius:8px;padding:8px 14px;margin:10px 0}summary{cursor:pointer;font-weight:bold}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
-.tile{background:#fff;border:1px solid #d3dee4;border-radius:8px;padding:10px 14px}.tile small{color:#5a7282;display:block}.tile b{font-size:26px;line-height:1.2}
+nav{margin:.3em 0 .5em}#info{font-weight:bold;color:#007567}#note{min-height:1.5em;font-weight:600}#note.bad{color:#ab331c}
+details{background:#fff;border:1px solid #d3dee4;border-radius:8px;padding:.3em .7em;margin:.5em 0}summary{cursor:pointer;font-weight:bold;padding:.3em 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:.5em;margin:.5em 0}
+.tile{background:#fff;border:1px solid #d3dee4;border-radius:8px;padding:.3em .7em}.tile small{color:#5a7282;display:block;font-size:.8rem}.tile b{font-size:1.5rem;line-height:1.2}
 .tile.ok b{color:#006756}.tile.warn b{color:#a35a00}.tile.warn.zero b,.tile.zero b{color:#19374a}
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:10px 0}
-.card{background:#fff;border:1px solid #d3dee4;border-radius:8px;padding:10px 14px}.card h3{margin:0 0 6px;font-size:14px}
-.bars{max-height:230px;overflow:auto}
-.bar{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:8px;align-items:center;padding:2px 0;cursor:pointer;border-radius:4px;font-size:13px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:.5em;margin:.3em 0 .5em}
+.card{background:#fff;border:1px solid #d3dee4;border-radius:8px;padding:.4em .7em}.card h3{margin:0 0 .3em;font-size:1rem}
+.bar{display:grid;grid-template-columns:minmax(4em,34%) 1fr auto;gap:.4em;align-items:center;padding:.15em 0;cursor:pointer;border-radius:4px;font-size:.9rem}
 .bar:hover{background:#eef6f4}.bar.on{background:#d7efe8;outline:1px solid #007567}
-.bar .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .t{height:16px;background:#e3eaee;border-radius:3px;overflow:hidden}
+.bar .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .t{height:.9em;background:#e3eaee;border-radius:3px;overflow:hidden}
 .bar .f{height:100%;background:#8aa6b6}.bar .f i{display:block;height:100%;background:#007567}.bar .n{font-variant-numeric:tabular-nums;color:#34506a;white-space:nowrap}
-aside{margin:10px 0}aside b{margin-left:auto}
-article{border:1px solid #96aab6;background:#fff;overflow:auto;max-height:66vh}
-table{width:100%;min-width:1290px;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center;font-size:13px;color:#162b39}
-td,th{padding:4px;border-right:1px solid #9eabb3;border-bottom:1px solid #9eabb3;white-space:pre-line;overflow-wrap:anywhere}
-thead{position:sticky;top:0;z-index:3}th{background:#d9ebe8;height:44px;font-weight:600}
-tbody td{height:66px}tbody tr{cursor:pointer}tr:hover td{background:#f3faf7}
-td.t{text-align:left;padding-left:8px}td.n{text-align:right;font-variant-numeric:tabular-nums}
-td.ph{padding:2px;display:table-cell}td.ph img{display:inline-block;width:auto;max-width:48%;height:58px;object-fit:contain;cursor:zoom-in}td.ph img:only-child{max-width:100%}
+aside{margin:.5em 0}aside b{margin-left:auto}#q{flex:1 1 10em}
+article{border:1px solid #96aab6;background:#fff}
+table{width:100%;min-width:52em;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center;font-size:.9rem;color:#162b39}
+td,th{padding:.2em .25em;border-right:1px solid #9eabb3;border-bottom:1px solid #9eabb3;white-space:pre-line;overflow-wrap:anywhere}
+thead{position:sticky;top:0;z-index:3}th{background:#d9ebe8;font-weight:600;font-size:.8rem;line-height:1.3}
+tbody tr{cursor:pointer}tr:hover td{background:#f3faf7}
+td.t{text-align:left;padding-left:.4em}td.n{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:normal}td.good,td.warn,td.lost{word-break:keep-all}
+td.ph{padding:2px}td.ph img{display:inline-block;width:auto;max-width:48%;height:4em;object-fit:contain;cursor:zoom-in;vertical-align:middle}td.ph img:only-child{max-width:100%}
 .good{color:#006756;background:#e6f6ee;font-weight:bold}.warn{background:#fff3d4;color:#884c00;font-weight:bold}.lost{color:#6b7a85;background:#eef1f3}
-dialog{max-width:92vw;width:760px;border:none;border-radius:10px;padding:18px}dialog::backdrop{background:#0f2236ad}
-#zoom{width:auto}#zoom img{display:block;max-width:86vw;max-height:72vh;margin:8px auto}
-.kv{display:grid;grid-template-columns:150px 1fr;gap:2px 10px}.kv span:nth-child(odd){color:#5a7282}
-.thumbs img{height:90px;margin:4px;border:1px solid #cbd6dc;cursor:zoom-in}
-#body{max-height:50vh;overflow:auto;white-space:pre-wrap}#body p{margin:3px 0;color:inherit}
-.drop{position:fixed;inset:0;background:#007567cc;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;z-index:20;pointer-events:none}
-[hidden]{display:none!important}label.c{display:flex;gap:6px;align-items:center}
-input[type=checkbox]{width:18px;height:18px;accent-color:#007567;padding:0}
+dialog{max-width:94vw;width:40em;border:none;border-radius:10px;padding:.8em}dialog::backdrop{background:#0f2236ad}
+#zoom{width:auto}#zoom img{display:block;max-width:88vw;max-height:72vh;margin:8px auto}
+.kv{display:grid;grid-template-columns:8em 1fr;gap:2px .5em}.kv span:nth-child(odd){color:#5a7282}
+.thumbs img{height:5em;margin:4px;border:1px solid #cbd6dc;cursor:zoom-in}
+#body{max-height:60vh;overflow:auto;white-space:pre-wrap}#body p{margin:3px 0;color:inherit}
+.drop{position:fixed;inset:0;background:#007567cc;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:bold;z-index:20;pointer-events:none}
+[hidden]{display:none!important}label.c{display:flex;gap:.4em;align-items:center}
+input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;padding:0}
 </style></head><body>
 <header><b>▥</b> 受注管理 <small id="mode"></small></header>
 <main>
 <nav><h1>新規受注状況</h1><span id="info"></span>
-<button id="fresh" class="go">今すぐ更新</button><button id="excel">Excelでダウンロード</button><button id="import" class="go">Excelで追加・上書き</button><button id="history">履歴</button><button id="lockbtn">ロック</button><button id="setbtn">設定</button></nav>
+<button id="fresh" class="go">今すぐ更新</button><button id="excel">Excelでダウンロード</button><button id="import" class="go">Excelで追加・上書き</button><button id="history">履歴</button><button id="lockbtn">ロック</button><button id="setbtn">設定</button><button id="fsDown" aria-label="文字を小さく">文字 －</button><button id="fsUp" aria-label="文字を大きく">文字 ＋</button></nav>
 <details id="how"><summary>使いかた（ここを読めば誰でも同じ手順）</summary>
 <p><b>見る</b>：合言葉で接続 → 一覧・写真・グラフが出ます。グラフの棒を押すと、その状況・客先・車型だけに絞れます（見える化）。行を押すと明細と写真の拡大。</p>
 <p><b>足す・直す</b>：「Excelでダウンロード」で最新を取り、Excelに行を追加／状況を直す → 「Excelで追加・上書き」へドラッグ＆ドロップ → 内容を確認 → 更新の合言葉で登録。入力は一度だけ、転記はしません。</p>
@@ -53,7 +53,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:#007567;padding:0}
 <p id="sub" style="font-weight:bold"></p>
 <section id="dash" hidden>
 <div class="tiles" id="tiles"></div>
-<div class="charts"><div class="card"><h3>状況別の件数</h3><div class="bars" id="cSt"></div></div><div class="card"><h3>客先別の件数（緑＝受注確定）</h3><div class="bars" id="cCu"></div></div><div class="card"><h3>車型別の件数（緑＝受注確定）</h3><div class="bars" id="cCa"></div></div></div>
+<details id="graphs"><summary>グラフ（状況別・客先別・車型別の件数）　押すと開く／閉じる</summary><div class="charts"><div class="card"><h3>状況別の件数</h3><div class="bars" id="cSt"></div></div><div class="card"><h3>客先別の件数（緑＝受注確定）</h3><div class="bars" id="cCu"></div></div><div class="card"><h3>車型別の件数（緑＝受注確定）</h3><div class="bars" id="cCa"></div></div></div></details>
 <aside><input id="q" placeholder="品番・客先などで検索" aria-label="検索" spellcheck="false" autocomplete="off"><select id="fSt" aria-label="状況"></select><select id="fCu" aria-label="客先"></select><select id="fCa" aria-label="車型"></select><button id="clear">解除</button><b id="count"></b></aside>
 <article><table><colgroup id="cols"></colgroup><thead><tr id="names"></tr></thead><tbody id="list"></tbody></table></article>
 <p>写真・行を押すと拡大／明細。金額・数式は原本の最終保存時の値です。</p></section>
@@ -76,11 +76,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:#007567;padding:0}
 
 <script>
 'use strict'
-const VER='ver2026-12-21i'
+const VER='ver2026-12-21j'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
-const WIDTH=[46,76,104,112,200,76,150,96,70,70,70,190,80,20,100]
+const WIDTH=[38,74,90,100,210,76,140,112,62,50,84,170,100,12,84]
 const KEY_COLS=[2,3,4]      // 同じ明細とみなす列：C車型・D客先・E品番/品名（変えるときはここだけ）
 const MAXPX=720,PART=900000 // 写真の最大長辺（px）／1回に送る文字数
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s/g,'')
@@ -411,7 +411,7 @@ function render(){
  const shown=rows.filter(r=>(!f.st||stOf(r)===f.st)&&(!f.cu||(r.v[3]||'（空欄）')===f.cu)&&(!f.ca||(r.v[2]||'（空欄）')===f.ca)&&(!q||r.v.some(x=>clean(x).toUpperCase().includes(q))))
  $('count').textContent=shown.length+' / '+rows.length+' 件を表示'
  const cols=$('cols'),names=$('names');cols.replaceChildren();names.replaceChildren()
- WIDTH.forEach((w,i)=>{const c=document.createElement('col');c.style.width=w+'px';cols.append(c);const h=document.createElement('th');h.textContent=head(i)||'';names.append(h)})
+ const wsum=WIDTH.reduce((a,b)=>a+b);WIDTH.forEach((w,i)=>{const c=document.createElement('col');c.style.width=(w/wsum*100)+'%';cols.append(c);const h=document.createElement('th');h.textContent=head(i)||'';names.append(h)})
  const body=$('list');body.replaceChildren()
  for(const r of shown){
   const tr=body.insertRow();tr.onclick=()=>detail(r)
@@ -551,6 +551,11 @@ function poll(){if(connected&&cfg.auto&&!working&&!$('modal').open&&!$('settings
 addEventListener('online',poll);setInterval(poll,600000)
 for(const ev of ['pointerdown','keydown','wheel','touchstart'])addEventListener(ev,()=>idle=Date.now(),{passive:true})
 setInterval(()=>{if(connected&&!cfg.remember&&Date.now()-idle>=900000)lockNow()},30000)
+/* 文字の大きさ（端末ごとに記憶）とグラフの開閉 */
+let fs=load('fs',22)
+function fsSet(n){fs=Math.max(14,Math.min(32,n));document.documentElement.style.setProperty('--fs',fs+'px');save('fs',fs);$('fsDown').disabled=fs<=14;$('fsUp').disabled=fs>=32}
+$('fsDown').onclick=()=>fsSet(fs-2);$('fsUp').onclick=()=>fsSet(fs+2);fsSet(fs)
+$('graphs').open=!!load('graphs',false);$('graphs').ontoggle=()=>save('graphs',$('graphs').open)
 $('hostrow').hidden=native;$('url').value=cfg.url||'';link();$('auto').checked=!!cfg.auto;$('remember').checked=!!cfg.remember
 render()
 if(native||cfg.url){
