@@ -36,22 +36,27 @@ dialog{max-width:94vw;width:40em;border:none;border-radius:10px;padding:.8em}dia
 .thumbs img{height:5em;margin:4px;border:1px solid #cbd6dc;cursor:zoom-in}
 #body{max-height:60vh;overflow:auto;white-space:pre-wrap}#body p{margin:3px 0;color:inherit}
 .drop{position:fixed;inset:0;background:#007567cc;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:bold;z-index:20;pointer-events:none}
+#sub{display:flex;flex-wrap:wrap;gap:.3em 1.2em;align-items:center;font-weight:bold;color:#465e6e}#sub .v{color:#19374a;font-size:1.15em}
+#import.zone{display:block;width:100%;margin:.5em 0;padding:.7em;border:3px dashed #007567;background:#eef8f5;color:#00584d;font-size:1.1rem;min-height:3.6em}#import.zone:hover,#import.zone.on{background:#cdeee5}
+.hd{display:grid;grid-template-columns:auto 8em;gap:.5em 1em;align-items:center;margin:.5em 0}.hd input{text-align:right}
 [hidden]{display:none!important}label.c{display:flex;gap:.4em;align-items:center}
 input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;padding:0}
 </style></head><body>
 <header><b>▥</b> 受注管理 <small id="mode"></small></header>
 <main>
 <nav><h1>新規受注状況</h1><span id="info"></span>
-<button id="fresh" class="go">今すぐ更新</button><button id="excel">Excelでダウンロード</button><button id="import" class="go">Excelで追加・上書き</button><button id="history">履歴</button><button id="lockbtn">ロック</button><button id="setbtn">設定</button><button id="fsDown" aria-label="文字を小さく">文字 －</button><button id="fsUp" aria-label="文字を大きく">文字 ＋</button></nav>
+<button id="fresh" class="go">今すぐ更新</button><button id="excel">Excelでダウンロード</button><button id="history">履歴</button><button id="lockbtn">ロック</button><button id="setbtn">設定</button><button id="fsDown" aria-label="文字を小さく">文字 －</button><button id="fsUp" aria-label="文字を大きく">文字 ＋</button></nav>
 <details id="how"><summary>使いかた（ここを読めば誰でも同じ手順）</summary>
 <p><b>見る</b>：合言葉で接続 → 一覧・写真・グラフが出ます。グラフの棒を押すと、その状況・客先・車型だけに絞れます（見える化）。行を押すと明細と写真の拡大。</p>
-<p><b>足す・直す</b>：「Excelでダウンロード」で最新を取り、Excelに行を追加／状況を直す → 「Excelで追加・上書き」へドラッグ＆ドロップ → 内容を確認 → 更新の合言葉で登録。入力は一度だけ、転記はしません。</p>
+<p><b>足す・直す</b>：「Excelでダウンロード」で最新を取り、Excelに行を追加／状況を直す → 緑の点線の枠（Excelをここへドラッグ＆ドロップ）へ落とす → 内容を確認 → 更新の合言葉で登録。入力は一度だけ、転記はしません。</p>
+<p><b>単価を直す</b>：上の「単価を手で変更」→ 数字を直す → 更新の合言葉で変更。Excelを取り込むと2行目はExcelの値になるので、ちがうときは確認画面に⚠で出ます。</p>
 <p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き、ちがう行は追加。Excelに無い行は消えません（削除は明細から）。</p>
 <p><b>ミス防止（自働化・ポカヨケ）</b>：エラー行は赤字で先頭に出して登録から外します。他の人が先に更新していたら上書きせず確認し直します。登録前に新規・更新・変更なしの件数を必ず表示。まちがえても「履歴」から前の版に戻せます。</p>
 <p><b>機密</b>：GASとGoogleドライブには暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
 <p id="note" role="status"></p>
-<p id="sub" style="font-weight:bold"></p>
+<div id="sub"></div>
 <section id="dash" hidden>
+<button id="import" class="zone">📥 追加・上書きするExcelを、ここへドラッグ＆ドロップ（押すとファイルを選べます）</button>
 <div class="tiles" id="tiles"></div>
 <details id="graphs"><summary>グラフ（状況別・客先別・車型別の件数）　押すと開く／閉じる</summary><div class="charts"><div class="card"><h3>状況別の件数</h3><div class="bars" id="cSt"></div></div><div class="card"><h3>客先別の件数（緑＝受注確定）</h3><div class="bars" id="cCu"></div></div><div class="card"><h3>車型別の件数（緑＝受注確定）</h3><div class="bars" id="cCa"></div></div></div></details>
 <aside><input id="q" placeholder="品番・客先などで検索" aria-label="検索" spellcheck="false" autocomplete="off"><select id="fSt" aria-label="状況"></select><select id="fCu" aria-label="客先"></select><select id="fCa" aria-label="車型"></select><button id="clear">解除</button><b id="count"></b></aside>
@@ -76,7 +81,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-21j'
+const VER='ver2026-12-21k'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
@@ -304,8 +309,10 @@ function review(batch,msg=''){
  batch.errs.forEach(e=>lines.push(['✖ '+e+'（登録しません）','bad']))
  p.add.slice(0,200).forEach(x=>lines.push(['＋ 新規　'+x.label+'（写真 '+x.it.bins.length+'）','']))
  p.upd.slice(0,200).forEach(x=>lines.push(['✎ 更新　'+x.label+'　'+x.ch.join('、'),'']))
- const n=p.add.length+p.upd.length
- modal('第'+ver+'版への登録確認',lines,n?{action:'import',base:ver,items:[...p.add,...p.upd].map(x=>x.it),batch,summary:'追加 '+p.add.length+' ／ 更新 '+p.upd.length}:null,n?'登録':'')
+ const hc=headDiff(batch.head)
+ if(hc.length)lines.splice(msg?2:1,0,['⚠ 2行目（単価など）がExcelの値に変わります：'+hc.join('、')+'（手で直した値が戻っていないか確認）','bad'])
+ const n=p.add.length+p.upd.length+hc.length
+ modal('第'+ver+'版への登録確認',lines,n?{action:'import',base:ver,items:[...p.add,...p.upd].map(x=>x.it),batch,summary:'追加 '+p.add.length+' ／ 更新 '+p.upd.length+(hc.length?' ／ 2行目変更':'')}:null,n?'登録':'')
 }
 
 /* ---------- 版を作る ---------- */
@@ -330,8 +337,10 @@ async function build(op){
    if(!map.has(it.k)){next.rows.push(r);map.set(it.k,r)}
   }
   if(Object.keys(op.batch.head).length)next.head=op.batch.head
+  next.imported=new Date().toISOString()
  }
  if(op.action==='delete'){next.rows=next.rows.filter(r=>r.k!==op.k)}
+ if(op.action==='head'){for(const [ref,v] of Object.entries(op.cells))next.head[ref]=v}
  used(next);return next
 }
 async function writeData(next,wk,text){
@@ -358,6 +367,12 @@ $('commit').onclick=()=>run(async()=>{
   let res
   if(op.action==='rollback'){res=await request('rollback',{base:ver,to:op.to},wk);$('modal').close();await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})}
   else{
+   if(op.action==='head'){
+    op.cells={};const ch=[]
+    for(const [ref,i] of op.inputs){const v=i.value.trim().normalize('NFKC');if(!isNum(v)){$('write').value=wk;alert('数字で入力してください：'+i.labels[0].textContent);i.focus();return}if(v!==data.head[ref]){op.cells[ref]=v;ch.push(i.labels[0].textContent+' '+data.head[ref]+'→'+v)}}
+    if(!ch.length){$('modal').close();note('変更はありませんでした。');return}
+    op.summary=('2行目変更 '+ch.join('、')).slice(0,80)
+   }
    const next=await build(op)
    res=await writeData(next,wk,op.action==='delete'?'1件削除':op.summary)
    $('modal').close()
@@ -371,6 +386,28 @@ $('commit').onclick=()=>run(async()=>{
  }
 })
 
+
+/* ---------- 2行目（題名・治具単価など）---------- */
+const isNum=x=>/^-?\d[\d,]*(?:\.\d+)?$/.test(clean(x))
+function row2(h=data.head){ // [{ref,label,value}]：数値のセルを、その左の文字を名前として取り出す
+ const refs=Array.from(letters,c=>c+'2').filter(r=>clean(h[r]));const out=[]
+ refs.forEach((r,i)=>{if(i&&isNum(h[r])){const prev=refs[i-1];out.push({ref:r,label:isNum(h[prev])?r:h[prev],value:h[r]})}})
+ return out
+}
+function headDiff(nh){const ch=[];if(!Object.keys(nh).length||!row2().length)return ch;for(const c of letters){const r=c+'2',a=data.head[r]||'',b=nh[r]||'';if(a!==b&&(a||b))ch.push((row2().find(x=>x.ref===r)?.label||r)+' '+(a||'空')+'→'+(b||'空'))}return ch}
+function subLine(){
+ const el=$('sub');el.replaceChildren();if(!connected)return
+ const refs=Array.from(letters,c=>c+'2').filter(r=>clean(data.head[r])),title=refs.length&&!isNum(data.head[refs[0]])?data.head[refs[0]]:'新規受注状況'
+ const d=data.imported||data.saved,day=d?new Date(d).toLocaleDateString('ja-JP'):'—'
+ const t=document.createElement('span');t.textContent=title.replace(/[（(].*$/,'')+'（Excel更新：'+day+'）';el.append(t)
+ for(const x of row2()){const s=document.createElement('span');s.append(x.label+'　');const b=document.createElement('span');b.className='v';b.textContent=x.value;s.append(b);el.append(s)}
+ if(row2().length&&!offline){const b=document.createElement('button');b.textContent='単価を手で変更';b.onclick=editHead;el.append(b)}
+}
+function editHead(){
+ const box=document.createElement('div');box.className='hd';const inputs=[]
+ for(const x of row2()){const l=document.createElement('label');l.textContent=x.label;const i=document.createElement('input');i.value=x.value;i.inputMode='decimal';i.autocomplete='off';l.htmlFor=i.id='h_'+x.ref;box.append(l,i);inputs.push([x.ref,i])}
+ modal('単価の変更（2行目）',[['数字だけ入力できます。更新の合言葉を入れて「変更」を押すと、全員の画面に反映されます（履歴から戻せます）。',''],box],{action:'head',base:ver,inputs},'変更')
+}
 /* ---------- 表示 ---------- */
 const urls=new Map()
 function urlOf(id){if(!urls.has(id)){const p=data.pics[id];urls.set(id,p?URL.createObjectURL(new Blob([unb64(p[1])],{type:p[0]})):'')}return urls.get(id)}
@@ -396,7 +433,7 @@ function options(sel,field,list,all){sel.replaceChildren(new Option(all,''));lis
 function render(){
  $('dash').hidden=!connected
  $('mode').textContent=VER+' ｜ '+(connected?(offline?'オフライン控え':'社内共有')+'　第'+ver+'版':'未接続')
- $('sub').textContent=connected?Array.from(letters,c=>data.head[c+'2']).filter(Boolean).join('　　'):''
+ subLine()
  const rows=data.rows,ok=rows.filter(r=>clean(r.v[7])==='受注確定').length,blank=rows.filter(r=>!clean(r.v[7])).length,nop=rows.filter(r=>!r.pics.length).length
  $('info').textContent=connected?'全 '+rows.length+' 件　／　受注確定 '+ok+' 件':''
  $('lockbtn').hidden=!connected
@@ -478,10 +515,10 @@ $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl)take(fl)}
 function take(file){run(async()=>{if(!connected)throw 'noconn';note('Excelを確認しています…');review(await parseExcel(file));note('内容を確認しました。「登録」を押すまでデータは変わりません。')})}
 let dragN=0
-addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragN++;$('over').hidden=false}})
-addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('over').hidden=true}})
+addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragN++;$('over').hidden=false;$('import').classList.add('on')}})
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('over').hidden=true;$('import').classList.remove('on')}})
 addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()})
-addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();dragN=0;$('over').hidden=true;if(e.dataTransfer.files.length!==1)return note('Excelは1件ずつドロップしてください。',true);take(e.dataTransfer.files[0])})
+addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();dragN=0;$('over').hidden=true;$('import').classList.remove('on');if(e.dataTransfer.files.length!==1)return note('Excelは1件ずつドロップしてください。',true);take(e.dataTransfer.files[0])})
 
 function zip(files){
  const e=new TextEncoder(),parts=[],dirs=[];let offset=0,size=0
