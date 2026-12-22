@@ -57,7 +57,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <p><b>足す・直す</b>：「Excelでダウンロード」で最新を取り、Excelに行を追加／状況を直す → 緑の点線の枠（Excelをここへドラッグ＆ドロップ）へ落とす → 内容を確認 → 更新の合言葉で登録。入力は一度だけ、転記はしません。</p>
 <p><b>単価を直す</b>：上の「単価を手で変更」→ 数字を直す → 更新の合言葉で変更。Excelを取り込むと2行目はExcelの値になるので、ちがうときは確認画面に⚠で出ます。</p>
 <p><b>図面を見る</b>：「図面」の欄の「開く」を押す → 画面いっぱいに出ます。「－」「＋」で大きさを変えます。端末に図面ファイルは残りません。</p>
-<p><b>図面を登録する</b>：ファイル名を品番にする（例 12345-67890.pdf）→ 青い点線の枠へまとめて落とす → ひも付いた品番を確認 → 更新の合言葉で登録。同じ名前は差し替え、「品番_2.pdf」のように後ろへ足すと同じ品番に追加。品番が一覧に無い図面は赤字で止めます。</p>
+<p><b>図面を登録する</b>：ファイル名を品番にする（例 12345-67890.pdf）→ 青い点線の枠へまとめて落とす → ひも付いた品番を確認 → 更新の合言葉で登録。同じ名前は差し替え、「品番_2.pdf」のように後ろへ足すと同じ品番に追加。左右共通の図面は「12345_6-67890.pdf」か「12345(6)-67890.pdf」で、12345-67890 と 12346-67890 の両方に付きます。品番が一覧に無い図面は赤字で止めます。</p>
 <p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き、ちがう行は追加。Excelに無い行は消えません（削除は明細から）。</p>
 <p><b>ミス防止（自働化・ポカヨケ）</b>：エラー行は赤字で先頭に出して登録から外します。他の人が先に更新していたら上書きせず確認し直します。登録前に新規・更新・変更なしの件数を必ず表示。まちがえても「履歴」から前の版に戻せます。</p>
 <p><b>機密</b>：GASとGoogleドライブには、受注も図面も暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
@@ -92,7 +92,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-22g'
+const VER='ver2026-12-22h'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
@@ -660,8 +660,23 @@ function matchName(name,keys){
  for(let i=s.length-1;i>0;i--)if(/[_\s(\[.【]/.test(s[i])&&keys.has(strip(s.slice(0,i))))return strip(s.slice(0,i))
  return ''
 }
-function drawMap(){const m=new Map();for(const d of draws){if(!m.has(d.p))m.set(d.p,[]);m.get(d.p).push(d)}return m}
-function drawsOf(r,m=drawMap()){return partKeys(r).flatMap(k=>m.get(k)||[]).sort((a,b)=>a.at<b.at?1:-1)}
+/* 左右共通の図面：48605_6-60070 ／ 48605(6)-60070 → 48605-60070 と 48606-60070。かっこ内の数字は、前の番号の末尾を置きかえる。
+   ハイフンの前だけが対象（48605-60070_2 は「2枚目」の意味のまま） */
+function lrNames(name){
+ const m=name.normalize('NFKC').replace(/\.[^.]+$/,'').trim().match(/^([0-9A-Z]*\d)((?:_\d+|\(\d+\))+)-(.+)$/i);if(!m)return null
+ const alts=m[2].match(/\d+/g);if(alts.some(a=>a.length>=m[1].length))return null
+ return [...new Set([m[1],...alts.map(a=>m[1].slice(0,-a.length)+a)])].map(x=>x+'-'+m[3])
+}
+/* → {ks:品番キーの一覧} か {err:止める理由} */
+function matchKeys(name,keys){
+ const lr=keys.has(strip(name.replace(/\.[^.]+$/,'')))?null:lrNames(name)
+ if(!lr){const p=matchName(name,keys);return p?{ks:[p]}:{err:'同じ品番が一覧にありません（ファイル名を確認）'}}
+ const ks=lr.map(x=>matchName(x+'.x',keys)),no=lr.filter((x,i)=>!ks[i])
+ return no.length?{err:'左右共通の図面のうち '+no.join('、')+' が一覧にありません（片方だけなら、ファイル名をその品番だけにする）'}:{ks:[...new Set(ks)]}
+}
+const keysOf=d=>d.ps||[d.p] // ps＝左右共通など、2つ以上の品番に付く図面
+function drawMap(){const m=new Map();for(const d of draws)for(const k of keysOf(d)){if(!m.has(k))m.set(k,[]);m.get(k).push(d)}return m}
+function drawsOf(r,m=drawMap()){return [...new Set(partKeys(r).flatMap(k=>m.get(k)||[]))].sort((a,b)=>a.at<b.at?1:-1)}
 const jday=t=>new Date(t).toLocaleDateString('ja-JP')
 function drawCell(c,r,m){
  c.className='dw';if(!drawOn){c.textContent='—';c.title=offline?'図面は通信できるときだけ開けます':errors[drawErr]||'図面を読み込めていません';return}
@@ -671,7 +686,7 @@ function drawCell(c,r,m){
 function drawRow(d,extra=''){
  const x=document.createElement('div');x.className='dl';const s=document.createElement('span');s.textContent='📐 '+d.n+'（'+jday(d.at)+'登録）'+extra
  const o=document.createElement('button');o.textContent='開く';o.onclick=()=>drawOpen([d],0)
- const k=document.createElement('button');k.textContent='図面を削除';k.className='bad';k.onclick=()=>modal('図面の削除',[['「'+d.n+'」を削除します。図面は受注の履歴からは戻せません（必要なら、もう一度登録します）。','']],{action:'ddel',id:d.id},'図面を削除')
+ const k=document.createElement('button');k.textContent='図面を削除';k.className='bad';k.onclick=()=>modal('図面の削除',[...(d.ps?[['⚠ 左右共通の図面です。'+d.ps.length+'つの品番すべてから消えます。','bad']]:[]),['「'+d.n+'」を削除します。図面は受注の履歴からは戻せません（必要なら、もう一度登録します）。','']],{action:'ddel',id:d.id},'図面を削除')
  x.append(s,o,k);return x
 }
 function drawBox(r){
@@ -681,8 +696,8 @@ function drawBox(r){
  return box
 }
 $('drawlist').onclick=()=>{
- const have=new Map(data.rows.flatMap(r=>partKeys(r).map(k=>[k,String(r.v[4]).trim().split(/\r?\n/)[0]]))),lost=draws.filter(d=>!have.has(d.p)),rest=draws.filter(d=>have.has(d.p)).sort((a,b)=>a.n<b.n?-1:1)
- modal('図面一覧　／　'+draws.length+' 件',[...(draws.length?[]:[['まだ図面はありません。','']]),...(lost.length?[['⚠ 一覧に明細が無い図面 '+lost.length+' 件（不要なら削除してください）','bad']]:[]),...lost.map(d=>drawRow(d,'　⚠明細なし')),...rest.map(d=>drawRow(d,strip(d.n.replace(/\.[^.]+$/,''))===d.p?'':'　→　'+have.get(d.p)))])
+ const have=new Map(data.rows.flatMap(r=>partKeys(r).map(k=>[k,String(r.v[4]).trim().split(/\r?\n/)[0]]))),lost=draws.filter(d=>!keysOf(d).some(k=>have.has(k))),rest=draws.filter(d=>keysOf(d).some(k=>have.has(k))).sort((a,b)=>a.n<b.n?-1:1)
+ modal('図面一覧　／　'+draws.length+' 件',[...(draws.length?[]:[['まだ図面はありません。','']]),...(lost.length?[['⚠ 一覧に明細が無い図面 '+lost.length+' 件（不要なら削除してください）','bad']]:[]),...lost.map(d=>drawRow(d,'　⚠明細なし')),...rest.map(d=>drawRow(d,strip(d.n.replace(/\.[^.]+$/,''))===d.p?'':'　→　'+keysOf(d).map(k=>have.get(k)).filter(Boolean).join('、')))])
 }
 
 /* 登録前の確認 */
@@ -703,24 +718,26 @@ function takeDraws(files,forced=''){run(async()=>{
   note('図面を確認しています… '+(++n)+'/'+files.length)
   if(!/\.(pdf|jpe?g|png)$/i.test(file.name)){errs.push(file.name+'　PDF・JPG・PNGではありません（TIFF・CADはPDFに変換、フォルダーは中のファイルを選ぶ）');continue}
   if(file.size>DMAX){errs.push(file.name+'　30MBを超えています');continue}
-  const p=forced||matchName(file.name,keys);if(!p){errs.push(file.name+'　同じ品番が一覧にありません（ファイル名を確認）');continue}
+  const mk=matchKeys(file.name,keys),ks=forced&&!mk.ks?.includes(forced)?[forced]:mk.ks;if(!ks){errs.push(file.name+'　'+mk.err);continue}
+  const p=ks[0],ps=ks.length>1?ks:undefined
   const nk=p+'|'+file.name.normalize('NFKC').toUpperCase();if(names.has(nk)){errs.push(file.name+'　同じ名前が2つあります');continue}
   let b;try{b=new Uint8Array(await file.arrayBuffer())}catch{errs.push(file.name+'　読み込めません');continue}
   const t=kindOf(b);if(!t){errs.push(file.name+'　中身がPDF・JPG・PNGではありません');continue}
   try{const v=await viewOf(b,t);v.close()}catch(e){if(e==='pdfjs')throw e;errs.push(file.name+(e?.name==='PasswordException'?'　パスワード付きのPDFです（外してから登録）':'　壊れていて開けません'));continue}
-  names.add(nk);list.push({file,n:file.name,p,t,s:b.length,h:await sha(b)})
+  names.add(nk);list.push({file,n:file.name,p,ps,t,s:b.length,h:await sha(b)})
  }
  reviewDraws(list,errs);note('図面を確認しました。「登録」を押すまでデータは変わりません。')
 })}
+const sameKeys=(a,b)=>keysOf(a).join()===keysOf(b).join()
 const sameDraw=x=>draws.find(d=>d.p===x.p&&d.n.normalize('NFKC').toUpperCase()===x.n.normalize('NFKC').toUpperCase())
 function reviewDraws(list,errs,msg=''){
- const add=[],rep=[],same=[];for(const x of list){const o=sameDraw(x);(o?o.h===x.h?same:rep:add).push(x)}
- const label=x=>{const rs=data.rows.filter(r=>partKeys(r).includes(x.p));return x.n+'　→　'+[...new Set(rs.map(r=>cuOf(r)+' / '+String(r.v[4]).replace(/\s*\n\s*/g,' ')))].join('、')}
+ const add=[],rep=[],same=[];for(const x of list){const o=sameDraw(x);(o?o.h===x.h&&sameKeys(o,x)?same:rep:add).push(x)}
+ const label=x=>{const rs=data.rows.filter(r=>partKeys(r).some(k=>keysOf(x).includes(k)));return (x.ps?'【左右共通】':'')+x.n+'　→　'+[...new Set(rs.map(r=>cuOf(r)+' / '+String(r.v[4]).replace(/\s*\n\s*/g,' ')))].join('、')}
  const lines=[];if(msg)lines.push([msg,'bad'])
  lines.push(['新規 '+add.length+' 件　差し替え '+rep.length+' 件　変更なし '+same.length+' 件　エラー '+errs.length+' 件','b'])
  errs.forEach(e=>lines.push(['✖ '+e+'（登録しません）','bad']))
  rep.forEach(x=>lines.push(['✎ 差し替え　'+label(x)+'（前の図面は削除します）','']))
- add.forEach(x=>{const o=draws.filter(d=>d.p===x.p);lines.push(['＋ 新規　'+label(x),'']);if(o.length)lines.push(['⚠ この品番には '+o.map(d=>d.n).join('、')+' もあります。両方残ります（古い図面なら、図面一覧から削除）','bad'])})
+ add.forEach(x=>{const o=draws.filter(d=>keysOf(d).some(k=>keysOf(x).includes(k)));lines.push(['＋ 新規　'+label(x),'']);if(o.length)lines.push(['⚠ この品番には '+o.map(d=>d.n).join('、')+' もあります。両方残ります（古い図面なら、図面一覧から削除）','bad'])})
  const todo=[...rep,...add]
  modal('図面の登録確認',lines,todo.length?{action:'draw',list:todo,errs}:null,todo.length?'図面を登録':'')
 }
@@ -753,7 +770,7 @@ async function saveDraws(op,wk){
    const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(id)},dkey,await x.file.arrayBuffer()))
    const s=b64(iv)+b64(c),parts=Math.ceil(s.length/PART)
    for(let i=0;i<parts;i++){note('図面を送信中 '+(j+1)+'/'+op.list.length+'件目（'+(i+1)+'/'+parts+'）…');await dreq('part',{draw:true,up:id,i,data:s.slice(i*PART,(i+1)*PART)},wk)}
-   buf.push({id,parts,n:x.n,p:x.p,t:x.t,s:x.s,h:x.h,at:new Date().toISOString()})
+   buf.push({id,parts,n:x.n,p:x.p,ps:x.ps,t:x.t,s:x.s,h:x.h,at:new Date().toISOString()})
    if(buf.length>=5||buf.reduce((a,b)=>a+b.parts,0)>=15)await flush()
   }
   await flush()
