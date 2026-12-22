@@ -81,7 +81,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-22b'
+const VER='ver2026-12-22c'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
@@ -305,6 +305,7 @@ function review(batch,msg=''){
  const lines=[]
  if(msg)lines.push([msg,'bad'])
  lines.push([sum,'b'])
+ lines.push(['Excelから読み取った明細 '+(batch.items.length+batch.errs.length)+' 件（登録後の全件数 '+(data.rows.length+p.add.length)+' 件）。Excelの行数と合っているか確認してください。',''])
  if(p.keep)lines.push(['Excelに無い既存の明細 '+p.keep+' 件はそのまま残ります。',''])
  if(data.rows.length&&p.add.length>data.rows.length*.5)lines.push(['⚠ 新規が既存の半数を超えています。別のExcelやひな形違いでないか確認してください。','bad'])
  batch.errs.forEach(e=>lines.push(['✖ '+e+'（登録しません）','bad']))
