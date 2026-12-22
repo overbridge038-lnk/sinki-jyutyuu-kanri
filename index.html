@@ -486,6 +486,7 @@ function render(){
   for(let i=0;i<15;i++){
    const c=tr.insertCell();c.textContent=r.v[i]||''
    const ei=i===1?2:i-2;if(i>=1&&i<=3&&!clean(r.v[i])&&r.e&&r.e[ei]){c.textContent=r.e[ei]}
+   if(i===1){c.textContent=c.textContent.replace(/年(?=\d)/g,'年\u200b');c.style.wordBreak='keep-all'}   // 「月」だけ次の行に落とさない
    if(i===4||i===11)c.className='t';if([5,8,9,10,14].includes(i))c.className='n'
    if(i===7){c.textContent=clean(r.v[7])?r.v[7]:'空欄';c.className=cls(stOf(r))}
    if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j,drawsOf(r))};c.append(m)});drawCell(tr.insertCell(),r,dmap)}
