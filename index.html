@@ -69,6 +69,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <p><b>Excelの書類を見る</b>：「開く」→「Excelで開く」を押すと、この端末に保存されます（保存したファイルは暗号化されていません。見終わったら消してください）。</p>
 <p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き。Excelを取り込むと一覧は全部入れ替わり、Excelに無い行は消えます（図面は残り、まちがえても「履歴」から戻せます）。</p>
 <p><b>ミス防止（自働化・ポカヨケ）</b>：エラー行は赤字で先頭に出して登録から外します。他の人が先に更新していたら上書きせず確認し直します。登録前に新規・更新・変更なしの件数を必ず表示。まちがえても「履歴」から前の版に戻せます。</p>
+<p><b>更新の合言葉</b>：一度入れると、この端末が暗号化して覚え、次から入力はいりません。共用の端末では「記憶」のチェックを外してください。消すときは「入れ直す」か、設定の「保存情報を消去」を押します。</p>
 <p><b>機密</b>：GASとGoogleドライブには、受注も図面・書類も暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
 <p id="note" role="status"></p>
 <div id="sub"></div>
@@ -92,7 +93,8 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <div class="row"><button id="forget">保存情報を消去</button><button id="setclose" style="margin-left:auto">閉じる</button></div></dialog>
 
 <dialog id="modal"><h3 id="heading"></h3><div id="body"></div><p id="prog" role="status"></p>
-<div class="row" style="margin-top:10px"><input id="write" type="password" autocomplete="off" placeholder="更新の合言葉"><button id="commit" class="go">登録</button><button id="cancel">閉じる</button></div></dialog>
+<div class="row" style="margin-top:10px"><input id="write" type="password" autocomplete="off" placeholder="更新の合言葉"><button id="commit" class="go">登録</button><button id="cancel">閉じる</button></div>
+<div class="row" id="wkrow" style="margin-top:8px"><label class="c" id="wklabel"><input type="checkbox" id="keepwk">この端末に更新の合言葉を記憶（次から入力なし）</label><span id="wknow">🔑 更新の合言葉は記憶済み</span><button id="wkreset">入れ直す</button></div></dialog>
 
 <dialog id="zoom"><div class="row"><button id="prev">◀</button><button id="next">▶</button><b id="cap"></b><button id="zdraw" class="go">図面を開く</button><button id="zclose" style="margin-left:auto">閉じる</button></div><img id="big" alt="形状"></dialog>
 <dialog id="dview"><div class="row"><b id="dcap"></b><span id="dtabs" class="row"></span><button id="dminus" aria-label="小さく" style="margin-left:auto">－</button><button id="dplus" aria-label="大きく">＋</button><button id="dclose">閉じる</button></div><p id="dmsg" role="status"></p><div id="darea"></div></dialog>
@@ -102,7 +104,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-22m'
+const VER='ver2026-12-22n'
 const $=id=>document.getElementById(id)
 const letters=Array.from({length:78},(_,i)=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26)) // A～BZ列
 const colIx=s=>s.length>1?(s.charCodeAt(0)-64)*26+s.charCodeAt(1)-65:s.charCodeAt(0)-65
@@ -200,7 +202,7 @@ async function connect(next){
  catch(e){if(e!=='network')throw e;const c=await cacheGet();if(!c||c.url!==next.url)throw e;env=c.env;meta={ver:c.ver};off=true}
  const {d,key}=env?await unlockView(env,next.key):{d:emptyData(),key:null}
  cfg=next;pass=next.key;connected=true;offline=off;doc=env;ver=meta.ver||0;data=d;dkey=key;dsetRaw=meta.dset||''
- await loadDraws()
+ await loadWk();await loadDraws()
  prefs();if(env&&!off)cachePut({url:cfg.url||'',ver,env})
  idle=Date.now();$('settings').open&&$('settings').close();render()
  note(off?'接続できないため端末の控え（第'+ver+'版）を表示しています。':'つながりました。共有データ 第'+ver+'版（'+data.rows.length+'件）'+(!off&&drawErr&&drawErr!=='version'?'　⚠ 図面は開けません：'+(errors[drawErr]||drawErr):''),!off&&!!drawErr&&drawErr!=='version')
@@ -220,7 +222,7 @@ async function run(task){
  try{await task()}catch(e){if($('modal').open)$('modal').close();report(e)}
  finally{working=false;ids.forEach(i=>$(i).disabled=false);if(noteN!==n0)toast()}
 }
-function lockNow(){pass='';connected=false;data=emptyData();doc=null;ver=0;clearDraws();revokeUrls();render();$('pass').value='';$('modal').open&&$('modal').close();$('zoom').open&&$('zoom').close();$('settings').open||$('settings').showModal();note('ロックしました。閲覧の合言葉で再接続してください。')}
+function lockNow(){pass=wkMem='';connected=false;data=emptyData();doc=null;ver=0;clearDraws();revokeUrls();render();$('pass').value='';$('modal').open&&$('modal').close();$('zoom').open&&$('zoom').close();$('settings').open||$('settings').showModal();note('ロックしました。閲覧の合言葉で再接続してください。')}
 
 /* ---------- Excelを読む（写真付き原本）---------- */
 function openZip(buf){
@@ -441,9 +443,11 @@ async function writeData(next,wk,text){
  return res
 }
 $('commit').onclick=()=>run(async()=>{
- const op=pending,wk=$('write').value;$('write').value=''
+ const op=pending,wk=wkMem||$('write').value;$('write').value=''
  if(!op)return
+ let bad=false
  if(!wk){alert('更新の合言葉を入力してください。');return}
+ if(wkMem&&sure[op.action]&&!confirm(sure[op.action]))return
  try{
   let res
   if(op.action==='dstore'){await moveStore($('dsUrl').value.trim(),wk);return}
@@ -463,6 +467,7 @@ $('commit').onclick=()=>run(async()=>{
   }
   note('第'+ver+'版として共有しました（'+data.rows.length+'件）。'+(res.cleanup?'古い版の整理は管理者に依頼してください。':''))
  }catch(e){
+  if(e==='key'||e==='adminkey'){bad=true;forgetWk()}
   if(e!=='conflict'){ // 失敗したら確認画面を閉じずに、その場で知らせる（直ったと思い込まないように）
    if(!$('modal').open||pending!==op)throw e
    report(e);$('prog').textContent='✖ まだ登録できていません。'+$('note').textContent;$('write').focus();return
@@ -472,7 +477,7 @@ $('commit').onclick=()=>run(async()=>{
   else if(op.action==='edit')confirmEdit(op.k,op.ch,'他の人が先に更新しました。最新の内容で、もう一度確認してください。')
   else if(op.action==='import')review(op.batch,'他の人が先に更新しました。最新の版に対する差分を再確認してください。')
   else modal('更新を中止しました',[['他の人が更新しました。最新の一覧から操作し直してください。','bad']])
- }
+ }finally{if(!bad)await keepWk(wk)}
 })
 
 
@@ -695,11 +700,30 @@ async function relink(p,wk){
  await putDraws([],draws.map(d=>{if(!ids.has(d.id))return d;const ks=[...new Set(keysOf(d).map(k=>p.to.get(k)||k))];return {...d,p:ks[0],ps:ks.length>1?ks:undefined}}),[],wk)
 }
 
+/* ---------- 更新の合言葉の記憶 ----------
+   端末には、データ鍵（閲覧の合言葉で開く）で暗号化して置く。閲覧の合言葉を知らない人は、端末を触っても読めず、使えない。
+   ロックするとメモリから消え、つなぎ直すと戻る。正しいと確かめた合言葉だけを覚え、GASに断られたら忘れる */
+let wkMem=''
+function syncWk(){const op=pending;$('write').hidden=!op||!!wkMem;$('wkrow').hidden=!op;$('wklabel').hidden=!!wkMem;$('wknow').hidden=$('wkreset').hidden=!wkMem}
+function forgetWk(){wkMem='';save('wk',null);syncWk()}
+async function loadWk(){const c=load('wk',null);wkMem='';if(c&&dkey)try{wkMem=(await open(c,dkey)).wk||''}catch{save('wk',null)}syncWk()}
+async function keepWk(wk){
+ if(!$('keepwk').checked||!doc||!dkey||wk===wkMem)return
+ try{await unwrap(doc.keys.admin,wk)}catch{return}
+ if(!connected)return
+ wkMem=wk;save('wk',await seal({wk},dkey,null));syncWk()
+}
+$('keepwk').checked=load('keepwk',true)
+$('keepwk').onchange=()=>save('keepwk',$('keepwk').checked)
+$('wkreset').onclick=()=>{forgetWk();$('write').value='';$('write').focus()}
+/* 合言葉を入れずに押せるので、元に戻しにくい操作はもう一度たしかめる（誤って触ったときのポカヨケ） */
+const sure={delete:'この明細を削除します。よろしいですか？',ddel:'削除します。履歴からは戻せません。よろしいですか？',rollback:'この版に戻します。よろしいですか？',dstore:'保管先を変更します。よろしいですか？'}
+
 /* ---------- ダイアログ ---------- */
 function modal(title,lines,op=null,okLabel='登録'){
  pending=op;$('prog').textContent='';$('prog').className='';$('heading').textContent=title;const b=$('body');b.replaceChildren()
  for(const l of lines){if(l instanceof Node){b.append(l);continue}const p=document.createElement('p');p.textContent=l[0];if(l[1]==='bad')p.className='bad';if(l[1]==='b')p.style.fontWeight='bold';b.append(p)}
- b.scrollTop=0;$('write').value='';$('write').hidden=!op;$('commit').hidden=!op;$('commit').textContent=okLabel
+ b.scrollTop=0;$('write').value='';syncWk();$('commit').hidden=!op;$('commit').textContent=okLabel
  $('commit').className=op&&op.action==='delete'?'danger':'go'
  if(!$('modal').open)$('modal').showModal()
  b.scrollTop=0
@@ -712,7 +736,7 @@ function detail(r){
  const th=document.createElement('div');th.className='thumbs';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.onclick=()=>zoomOpen(r.pics,j,drawsOf(r,undefined,['']));th.append(m)})
  const dr=drawBox(r),ed=document.createElement('button');ed.className='go';ed.textContent='✎ この明細を直す（品番・品名・単価など）';ed.style.width='100%';ed.style.minHeight='3em';ed.hidden=offline;ed.onclick=()=>editRow(r.k)
  const fl=fixLine(r)
- modal('明細　'+(cuOf(r))+' / '+(r.v[4]||''),[ed,kv,...(fl?[[fl,'']]:[]),th,dr,['明細を削除する場合は更新の合言葉を入力して「明細を削除」を押します（履歴から戻せます）。','']],{action:'delete',k:r.k,base:ver},'明細を削除')
+ modal('明細　'+(cuOf(r))+' / '+(r.v[4]||''),[ed,kv,...(fl?[[fl,'']]:[]),th,dr,['明細を消すときは「明細を削除」を押します（履歴から戻せます）。','']],{action:'delete',k:r.k,base:ver},'明細を削除')
 }
 $('history').onclick=()=>run(async()=>{
  const h=(await request('hist')).history
@@ -735,7 +759,7 @@ $('url').oninput=link
 $('login').onclick=()=>run(async()=>{const key=$('pass').value;$('pass').value='';await connect({url:native?'':$('url').value.trim(),key,auto:$('auto').checked,remember:$('remember').checked})})
 $('forget').onclick=async()=>{
  if(!confirm('接続設定と端末の控え（暗号化済み）を消去します。'))return
- save('cfg',null);await cacheDel();cfg={};pass='';connected=offline=false;data=emptyData();doc=null;ver=0;clearDraws();$('url').value=$('pass').value='';$('auto').checked=$('remember').checked=false;link();render();note('接続情報を消去しました。')
+ save('cfg',null);forgetWk();await cacheDel();cfg={};pass='';connected=offline=false;data=emptyData();doc=null;ver=0;clearDraws();$('url').value=$('pass').value='';$('auto').checked=$('remember').checked=false;link();render();note('接続情報を消去しました。')
 }
 $('auto').onchange=()=>{cfg.auto=$('auto').checked;if(cfg.url!==undefined)prefs()}
 $('remember').onchange=()=>{cfg.remember=$('remember').checked;if(cfg.url!==undefined||native)prefs()}
@@ -1002,8 +1026,8 @@ function pickBox(x,again){
 const ready=x=>!!x.p&&!(x.t===XLT&&!x.c)
 function warnOf(x,all){ // 登録はできるが、まちがいかもしれないもの
  const out=[...x.notes||[]],bad=t=>out.push(['⚠ '+t,'bad']),rows=data.rows.filter(r=>partKeys(r).some(k=>keysOf(x).includes(k))),mine=rows.flatMap(r=>partsIn(r.v[4]||''))
- if(x.c&&x.inside?.length&&mine.length&&!x.inside.some(p=>mine.includes(p)))bad('中身に書いてある品番は '+x.inside.slice(0,4).join('、')+' です。付ける先の品番と違います。ファイルを確認してください')
- const twin=[...all.filter(y=>y!==x),...draws].find(y=>y.h===x.h&&(y.c||'')===(x.c||'')&&!sameKeys(x,y));if(twin)bad('「'+twin.n+'」と中身が全く同じです。品番ちがいのファイルを取りちがえていないか確認してください')
+ const fits=x.inside?.some(p=>mine.includes(p));if(x.c&&x.inside?.length&&mine.length&&!fits)bad('中身に書いてある品番は '+x.inside.slice(0,4).join('、')+' です。付ける先の品番と違います。ファイルを確認してください')
+ const twin=!fits&&[...all.filter(y=>y!==x),...draws].find(y=>y.h===x.h&&(y.c||'')===(x.c||'')&&!sameKeys(x,y));if(twin)bad('「'+twin.n+'」と中身が全く同じです。品番ちがいのファイルを取りちがえていないか確認してください')
  return out
 }
 function reviewDraws(list,errs,msg=''){
