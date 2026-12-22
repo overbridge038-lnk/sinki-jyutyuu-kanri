@@ -1,10 +1,11 @@
 /**
- * 新規受注状況　GAS（ver2026-12-21i）
+ * 新規受注状況　GAS（ver2026-12-22f）
  * ・保存するのは「暗号化された文字列」だけです。客先・品番・単価・写真は画面側で暗号化してから届きます。
  *   GASもGoogleドライブも中身を読めません（復号に必要な合言葉は保存しません）。
  * ・画面は index.html（GitHub Pages と GAS の両方に同じものを置けます）。
  * ・スクリプト プロパティ：FOLDER_ID（専用フォルダID）／READ_KEY（閲覧の合言葉）／SEND_KEY（更新の合言葉）
- *   manifest は自動で作られる版の索引です。編集・削除しないでください。
+ *   manifest（受注の版の索引）と draws（図面の索引）は自動で作られます。編集・削除しないでください。
+ * ・図面も暗号化した文字列だけを、FOLDER_ID の中に自動で作る「図面」フォルダへ保存します。
  */
 const KEEP = 12          // 残す版の数
 const PART_MAX = 1200000 // 1回で受け取る文字数の上限
@@ -33,8 +34,8 @@ function orders(q) {
     const props = PropertiesService.getScriptProperties(), p = props.getProperties()
     if (!p.FOLDER_ID || !p.READ_KEY || !p.SEND_KEY || p.READ_KEY === p.SEND_KEY ||
       [p.READ_KEY, p.SEND_KEY].some(x => x.trim().length < 8 || /^(change.?me|初期|ここに|設定してください)/i.test(x))) throw 'setup'
-    const write = ['part', 'put', 'rollback'].includes(q.action)
-    if (!write && !['info', 'get', 'chunk', 'hist'].includes(q.action)) throw 'input'
+    const write = ['part', 'put', 'rollback', 'dput'].includes(q.action)
+    if (!write && !['info', 'get', 'chunk', 'hist', 'dget', 'dchunk'].includes(q.action)) throw 'input'
 
     lock = LockService.getScriptLock()
     if (!lock.tryLock(12000)) throw 'busy'
@@ -48,7 +49,8 @@ function orders(q) {
     const meta = ({ ver, time, count, note, parts }) => ({ ver, time, count, note, parts })
 
     if (q.action === 'hist') return { ok: true, ver, history: history.map(meta) }
-    if (q.action === 'info') return { ok: true, ver }
+    const dinfo = JSON.parse(props.getProperty('draws') || '{"ver":0}') // 図面の索引 {ver, n, folder, time}
+    if (q.action === 'info') return { ok: true, ver, dver: dinfo.ver }
 
     stage = 'folderId'
     const folder = DriveApp.getFolderById(p.FOLDER_ID.trim())
@@ -57,6 +59,69 @@ function orders(q) {
     stage = 'create'
     const fileOf = name => { const it = folder.getFilesByName(name); return it.hasNext() ? it.next() : null }
     const partName = (v, i) => 'v' + v + '_' + i + '.txt'
+    const ID = /^[0-9a-f]{18}$/
+
+    /* ---------- 図面 ---------- */
+    if (q.action === 'dget' || q.action === 'dchunk' || q.action === 'dput' || (q.action === 'part' && q.draw === true)) {
+      stage = 'folderId'
+      let df = null
+      if (dinfo.folder) df = DriveApp.getFolderById(dinfo.folder)
+      else { const it = folder.getFoldersByName('図面'); if (it.hasNext()) df = it.next() }
+      if (!df && q.action === 'part') df = folder.createFolder('図面')
+      stage = 'sharing'
+      if (df && df.getSharingAccess() !== DriveApp.Access.PRIVATE) throw 'folder'
+      stage = 'create'
+      const dfile = name => { const it = df && df.getFilesByName(name); return it && it.hasNext() ? it.next() : null }
+
+      if (q.action === 'dget') {
+        if (!dinfo.ver) return { ok: true, dver: 0, index: null }
+        const f = dfile('x_' + dinfo.ver + '.txt'); if (!f) throw 'missing'
+        return { ok: true, dver: dinfo.ver, index: f.getBlob().getDataAsString() }
+      }
+      if (q.action === 'dchunk') {
+        if (!ID.test(q.id || '') || !Number.isInteger(q.i)) throw 'input'
+        const f = dfile('d_' + q.id + '_' + q.i + '.txt'); if (!f) throw 'missing'
+        return { ok: true, data: f.getBlob().getDataAsString() }
+      }
+      if (q.action === 'part') {
+        if (!ID.test(q.up || '') || !Number.isInteger(q.i) || q.i < 0 || q.i > 80 || typeof q.data !== 'string' || q.data.length > PART_MAX) throw 'input'
+        const name = 'u_' + q.up + '_' + q.i + '.txt', old = dfile(name)
+        if (old) old.setTrashed(true)
+        df.createFile(name, q.data, MimeType.PLAIN_TEXT)
+        return { ok: true }
+      }
+      // dput：図面の本体を確定し、索引を入れ替える。他の人が先に更新していたら conflict
+      if (q.base !== dinfo.ver) throw 'conflict'
+      const okList = (a, max) => Array.isArray(a) && a.length <= max && a.every(x => x && ID.test(x.id || '') && Number.isInteger(x.parts) && x.parts > 0 && x.parts <= 81)
+      if (!df || !okList(q.files, 20) || !okList(q.del, 50) || typeof q.index !== 'string' || !q.index || q.index.length > PART_MAX) throw 'input'
+      const found = []
+      for (const x of q.files) for (let i = 0; i < x.parts; i++) {
+        const f = dfile('u_' + x.id + '_' + i + '.txt'); if (!f) throw 'missing'
+        found.push([f, 'd_' + x.id + '_' + i + '.txt'])
+      }
+      const next = dinfo.ver + 1
+      let made = null
+      try {
+        found.forEach(([f, name]) => f.setName(name))
+        made = df.createFile('x_' + next + '.txt', q.index, MimeType.PLAIN_TEXT)
+        stage = 'manifest'
+        props.setProperty('draws', JSON.stringify({ ver: next, n: Math.max(0, Number(q.n) || 0), folder: df.getId(), time: new Date().toISOString() }))
+      } catch (e) {
+        found.forEach(([f]) => { try { f.setTrashed(true) } catch (_) { } })
+        if (made) made.setTrashed(true)
+        throw e
+      }
+      // 差し替え・削除した図面と、古い索引、送信途中で残ったファイルを整理
+      let cleanup = false
+      const trash = name => { try { const f = dfile(name); if (f) f.setTrashed(true) } catch (_) { cleanup = true } }
+      for (const x of q.del) for (let i = 0; i < x.parts; i++) trash('d_' + x.id + '_' + i + '.txt')
+      if (dinfo.ver) trash('x_' + dinfo.ver + '.txt')
+      try {
+        const limit = Date.now() - 3 * 3600 * 1000, it = df.searchFiles("title contains 'u_'")
+        while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf('u_') === 0 && f.getDateCreated().getTime() < limit) f.setTrashed(true) }
+      } catch (_) { cleanup = true }
+      return { ok: true, dver: next, cleanup }
+    }
 
     if (q.action === 'get') {
       const v = q.ver === undefined ? ver : q.ver

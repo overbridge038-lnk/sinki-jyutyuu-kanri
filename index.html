@@ -34,29 +34,38 @@ dialog{max-width:94vw;width:40em;border:none;border-radius:10px;padding:.8em}dia
 #zoom{width:auto}#zoom img{display:block;max-width:88vw;max-height:72vh;margin:8px auto}
 .kv{display:grid;grid-template-columns:8em 1fr;gap:2px .5em}.kv span:nth-child(odd){color:#5a7282}
 .thumbs img{height:5em;margin:4px;border:1px solid #cbd6dc;cursor:zoom-in}
-#body{max-height:60vh;overflow:auto;white-space:pre-wrap}#body p{margin:3px 0;color:inherit}
+#body{max-height:60vh;overflow:auto;white-space:pre-wrap}#body p{margin:3px 0;color:inherit}#body p.bad{color:#ab331c;font-weight:600}
 .drop{position:fixed;inset:0;background:#007567cc;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:bold;z-index:20;pointer-events:none}
 #sub{display:flex;flex-wrap:wrap;gap:.3em 1.2em;align-items:center;font-weight:bold;color:#465e6e}#sub .v{color:#19374a;font-size:1.15em}
 #import.zone{display:block;width:100%;margin:.5em 0;padding:.7em;border:3px dashed #007567;background:#eef8f5;color:#00584d;font-size:1.1rem;min-height:3.6em}#import.zone:hover,#import.zone.on{background:#cdeee5}
 .hd{display:grid;grid-template-columns:auto 8em;gap:.5em 1em;align-items:center;margin:.5em 0}.hd input{text-align:right}
-[hidden]{display:none!important}label.c{display:flex;gap:.4em;align-items:center}
+[hidden]{display:none!important}#importD.zone{display:block;width:100%;margin:.5em 0;padding:.6em;border:3px dashed #2b6596;background:#eff5fb;color:#1d4a72;font-size:1.1rem;min-height:3.4em}#importD.zone:hover,#importD.zone.on{background:#d3e4f4}
+td.dw{padding:3px;word-break:keep-all}td.dw button{width:100%;min-height:3em;padding:.2em;background:#1d5a8c;color:#fff;border-color:#1d5a8c;line-height:1.25}
+#prog{font-weight:bold;color:#007567;min-height:1.5em;margin:.3em 0 0}
+#dview{width:98vw;height:96vh;max-width:98vw;max-height:96vh;padding:.5em}#dview[open]{display:flex;flex-direction:column;gap:.4em}
+#dview .row button{min-height:2.8em;min-width:3em}#dview button.on{background:#1d5a8c;color:#fff}#darea{flex:1;overflow:auto;background:#dfe6ea;text-align:center}#darea canvas{display:block;margin:0 auto 8px;background:#fff}
+.dl{display:grid;grid-template-columns:1fr auto auto;gap:.4em;align-items:center;margin:.4em 0;overflow-wrap:anywhere}
+label.c{display:flex;gap:.4em;align-items:center}
 input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;padding:0}
 </style></head><body>
 <header><b>▥</b> 受注管理 <small id="mode"></small></header>
 <main>
 <nav><h1>新規受注状況</h1><span id="info"></span>
-<button id="fresh" class="go">今すぐ更新</button><button id="excel">Excelでダウンロード</button><button id="history">履歴</button><button id="lockbtn">ロック</button><button id="setbtn">設定</button><button id="fsDown" aria-label="文字を小さく">文字 －</button><button id="fsUp" aria-label="文字を大きく">文字 ＋</button></nav>
+<button id="fresh" class="go">今すぐ更新</button><button id="excel">Excelでダウンロード</button><button id="history">履歴</button><button id="drawlist">図面一覧</button><button id="lockbtn">ロック</button><button id="setbtn">設定</button><button id="fsDown" aria-label="文字を小さく">文字 －</button><button id="fsUp" aria-label="文字を大きく">文字 ＋</button></nav>
 <details id="how"><summary>使いかた（ここを読めば誰でも同じ手順）</summary>
 <p><b>見る</b>：合言葉で接続 → 一覧・写真・グラフが出ます。グラフの棒を押すと、その状況・客先・車型だけに絞れます（見える化）。行を押すと明細と写真の拡大。</p>
 <p><b>足す・直す</b>：「Excelでダウンロード」で最新を取り、Excelに行を追加／状況を直す → 緑の点線の枠（Excelをここへドラッグ＆ドロップ）へ落とす → 内容を確認 → 更新の合言葉で登録。入力は一度だけ、転記はしません。</p>
 <p><b>単価を直す</b>：上の「単価を手で変更」→ 数字を直す → 更新の合言葉で変更。Excelを取り込むと2行目はExcelの値になるので、ちがうときは確認画面に⚠で出ます。</p>
+<p><b>図面を見る</b>：「図面」の欄の「開く」を押す → 画面いっぱいに出ます。「－」「＋」で大きさを変えます。端末に図面ファイルは残りません。</p>
+<p><b>図面を登録する</b>：ファイル名を品番にする（例 12345-67890.pdf）→ 青い点線の枠へまとめて落とす → ひも付いた品番を確認 → 更新の合言葉で登録。同じ名前は差し替え、「品番_2.pdf」のように後ろへ足すと同じ品番に追加。品番が一覧に無い図面は赤字で止めます。</p>
 <p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き、ちがう行は追加。Excelに無い行は消えません（削除は明細から）。</p>
 <p><b>ミス防止（自働化・ポカヨケ）</b>：エラー行は赤字で先頭に出して登録から外します。他の人が先に更新していたら上書きせず確認し直します。登録前に新規・更新・変更なしの件数を必ず表示。まちがえても「履歴」から前の版に戻せます。</p>
-<p><b>機密</b>：GASとGoogleドライブには暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
+<p><b>機密</b>：GASとGoogleドライブには、受注も図面も暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
 <p id="note" role="status"></p>
 <div id="sub"></div>
 <section id="dash" hidden>
 <button id="import" class="zone">📥 追加・上書きするExcelを、ここへドラッグ＆ドロップ（押すとファイルを選べます）</button>
+<button id="importD" class="zone">📐 図面（ファイル名＝品番）を、ここへドラッグ＆ドロップ（まとめて可・押すと選べます）</button>
 <div class="tiles" id="tiles"></div>
 <details id="graphs"><summary>グラフ（状況別・客先別・車型別の件数）　押すと開く／閉じる</summary><div class="charts"><div class="card"><h3>状況別の件数</h3><div class="bars" id="cSt"></div></div><div class="card"><h3>客先別の件数（緑＝受注確定）</h3><div class="bars" id="cCu"></div></div><div class="card"><h3>車型別の件数（緑＝受注確定）</h3><div class="bars" id="cCa"></div></div></div></details>
 <aside><input id="q" placeholder="品番・客先などで検索" aria-label="検索" spellcheck="false" autocomplete="off"><select id="fSt" aria-label="状況"></select><select id="fCu" aria-label="客先"></select><select id="fCa" aria-label="車型"></select><button id="clear">解除</button><b id="count"></b></aside>
@@ -72,21 +81,23 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <p>オフにすると、15分操作がないと画面をロックし、データは端末に残りません。端末に残るのは暗号化した控えだけです。</p>
 <div class="row"><button id="forget">保存情報を消去</button><button id="setclose" style="margin-left:auto">閉じる</button></div></dialog>
 
-<dialog id="modal"><h3 id="heading"></h3><div id="body"></div>
+<dialog id="modal"><h3 id="heading"></h3><div id="body"></div><p id="prog" role="status"></p>
 <div class="row" style="margin-top:10px"><input id="write" type="password" autocomplete="off" placeholder="更新の合言葉"><button id="commit" class="go">登録</button><button id="cancel">閉じる</button></div></dialog>
 
-<dialog id="zoom"><div class="row"><button id="prev">◀</button><button id="next">▶</button><b id="cap"></b><button id="zclose" style="margin-left:auto">閉じる</button></div><img id="big" alt="形状"></dialog>
-<input id="file" type="file" accept=".xlsx" hidden>
-<div id="over" class="drop" hidden>ここにExcelをドロップして追加・上書き</div>
+<dialog id="zoom"><div class="row"><button id="prev">◀</button><button id="next">▶</button><b id="cap"></b><button id="zdraw" class="go">図面を開く</button><button id="zclose" style="margin-left:auto">閉じる</button></div><img id="big" alt="形状"></dialog>
+<dialog id="dview"><div class="row"><b id="dcap"></b><span id="dtabs" class="row"></span><button id="dminus" aria-label="小さく" style="margin-left:auto">－</button><button id="dplus" aria-label="大きく">＋</button><button id="dclose">閉じる</button></div><p id="dmsg" role="status"></p><div id="darea"></div></dialog>
+<input id="file" type="file" accept=".xlsx" hidden><input id="fileD" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple hidden>
+<div id="over" class="drop" hidden>ここにドロップ（Excel＝追加・上書き ／ PDF・JPG・PNG＝図面の登録）</div>
 
 <script>
 'use strict'
-const VER='ver2026-12-22e'
+const VER='ver2026-12-22f'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
-const WIDTH=[38,74,90,100,210,76,140,112,62,50,84,170,100,12,84]
+const WIDTH=[38,88,90,100,210,76,130,112,62,50,84,170,100,12,84]
 // 同じ明細の見分け：C車型・D客先・E品番/品名。C・Dが空欄の行は「上の行と同じ」とみなす（itemKey と parseExcel の fill-down）
+const DWIDTH=92 // 図面の欄の幅
 const MAXPX=720,PART=900000 // 写真の最大長辺（px）／1回に送る文字数
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s/g,'')
 const enc=new TextEncoder(),rnd=n=>crypto.getRandomValues(new Uint8Array(n))
@@ -106,7 +117,7 @@ let cfg=load('cfg',{}),pass=cfg.remember?(cfg.key||''):''
 let ver=0,doc=null,data=emptyData(),connected=false,offline=false,pending=null,working=false,idle=Date.now()
 function emptyData(){return {v:1,head:{},rows:[],pics:{},saved:''}}
 const f={q:'',st:'',cu:'',ca:''}
-function note(t,bad=false){$('note').textContent=t;$('note').className=bad?'bad':''}
+function note(t,bad=false){$('prog').textContent=working&&$('modal').open?t:'';$('note').textContent=t;$('note').className=bad?'bad':''}
 const errors={key:'合言葉が違います。',limit:'5分後に再試行してください。',setup:'管理者の初期設定が必要です（スクリプト プロパティ）。',input:'データ形式を確認してください。',missing:'対象の版が見つかりません。',busy:'他の処理が進行中です。再試行してください。',server:'GASの実行権限とドライブ設定を確認してください。',folder:'保存フォルダを非公開にしてください。',network:'接続できません。「GASで開く」をお試しください。',conflict:'他の人が先に更新しました。最新を取り直しました。',folderId:'保存先を開けません。FOLDER_ID と実行者のアクセス権を確認してください。',sharing:'保存フォルダの共有設定を確認できませんでした。',create:'ドライブに保存できません。書き込み権限と空き容量を確認してください。',manifest:'版の履歴を保存できません。スクリプト プロパティを確認してください。',decrypt:'この合言葉ではデータを開けません。管理者に確認してください。',adminkey:'更新の合言葉が、保存済みデータの鍵と一致しません。',newkeys:'初回は、閲覧用と別の8文字以上の更新の合言葉が必要です。',verify:'暗号化の照合に失敗しました。もう一度お試しください。',version:'Code.gs と index.html を同じ版で再デプロイしてください。',permission:'GAS の実行権限を確認してください。',rpc:'GAS から応答を取得できません。「今すぐ更新」で確認してください。',response:'GAS の応答を読み取れません。「今すぐ更新」で確認してください。',quota:'GAS の利用上限に達しました。時間をおいて確認してください。',xlsx:'指定書式の写真付きExcel（.xlsx）を選んでください。記号版は使えません。',noconn:'先に設定から接続してください。'}
 function report(e){if(typeof e==='string'||typeof e==='number')note(errors[e]?'［'+e+'］'+errors[e]:'処理できませんでした。［'+e+'］',true);else{console.error(e);note('処理できませんでした：'+(e&&e.message||e),true)}}
 
@@ -120,7 +131,7 @@ const asKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','d
 const pipe=async(bytes,s)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(s)).arrayBuffer())
 async function seal(d,key,keys){const iv=rnd(12),packed=await pipe(enc.encode(JSON.stringify(d)),new CompressionStream('gzip'));return {v:1,keys,iv:b64(iv),data:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,packed)))}}
 async function open(env,key){const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(env.iv)},key,unb64(env.data));return JSON.parse(new TextDecoder().decode(await pipe(new Uint8Array(raw),new DecompressionStream('gzip'))))}
-async function unlockView(env,p){try{return await open(env,await asKey(await unwrap(env.keys.view,p)))}catch{throw 'decrypt'}}
+async function unlockView(env,p){try{const key=await asKey(await unwrap(env.keys.view,p));return {d:await open(env,key),key}}catch{throw 'decrypt'}}
 async function sha(bin){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bin)),x=>x.toString(16).padStart(2,'0')).join('')}
 
 /* ---------- GASとの通信（暗号文だけ）---------- */
@@ -154,8 +165,9 @@ async function connect(next){
  let meta,env=null,off=false
  try{meta=await request('get',{},next.key,next);if(meta.ver)env=await fetchEnv(meta,next.key,next)}
  catch(e){if(e!=='network')throw e;const c=await cacheGet();if(!c||c.url!==next.url)throw e;env=c.env;meta={ver:c.ver};off=true}
- const d=env?await unlockView(env,next.key):emptyData()
- cfg=next;pass=next.key;connected=true;offline=off;doc=env;ver=meta.ver||0;data=d
+ const {d,key}=env?await unlockView(env,next.key):{d:emptyData(),key:null}
+ cfg=next;pass=next.key;connected=true;offline=off;doc=env;ver=meta.ver||0;data=d;dkey=key
+ await loadDraws()
  prefs();if(env&&!off)cachePut({url:cfg.url||'',ver,env})
  idle=Date.now();$('settings').open&&$('settings').close();render()
  note(off?'接続できないため端末の控え（第'+ver+'版）を表示しています。':'つながりました。共有データ 第'+ver+'版（'+data.rows.length+'件）')
@@ -164,16 +176,17 @@ function prefs(){if(!save('cfg',{url:cfg.url,remember:cfg.remember,auto:cfg.auto
 async function refresh(manual){
  if(!connected)throw 'noconn'
  const info=await request('info').catch(e=>{if(e==='network')return null;throw e})
- if(!info||info.ver!==ver||offline||manual){await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})}
+ if(info&&info.ver===ver&&!offline&&!manual){if((info.dver??-1)!==dver){await loadDraws();render()}return}
+ {await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})}
  if(manual&&!offline)note('第'+ver+'版（'+data.rows.length+'件）を確認しました。')
 }
 async function run(task){
  if(working)return;working=true;idle=Date.now()
- const ids=['login','fresh','excel','import','history','commit','cancel','forget','lockbtn'];ids.forEach(i=>$(i).disabled=true)
+ const ids=['login','fresh','excel','import','importD','drawlist','history','commit','cancel','forget','lockbtn'];ids.forEach(i=>$(i).disabled=true)
  try{await task()}catch(e){if($('modal').open)$('modal').close();report(e)}
  finally{working=false;ids.forEach(i=>$(i).disabled=false)}
 }
-function lockNow(){pass='';connected=false;data=emptyData();doc=null;ver=0;revokeUrls();render();$('pass').value='';$('modal').open&&$('modal').close();$('zoom').open&&$('zoom').close();$('settings').open||$('settings').showModal();note('ロックしました。閲覧の合言葉で再接続してください。')}
+function lockNow(){pass='';connected=false;data=emptyData();doc=null;ver=0;clearDraws();revokeUrls();render();$('pass').value='';$('modal').open&&$('modal').close();$('zoom').open&&$('zoom').close();$('settings').open||$('settings').showModal();note('ロックしました。閲覧の合言葉で再接続してください。')}
 
 /* ---------- Excelを読む（写真付き原本）---------- */
 async function openBook(buf){
@@ -370,7 +383,7 @@ async function writeData(next,wk,text){
  const env=await seal(next,key,keys),chk=await open(env,key)
  if(chk.rows.length!==next.rows.length||Object.keys(chk.pics).length!==Object.keys(next.pics).length)throw 'verify'
  const res=await upload(env,wk,ver,next.rows.length,text)
- doc=env;ver=res.ver;data=next;cachePut({url:cfg.url||'',ver,env});render()
+ doc=env;ver=res.ver;data=next;dkey=key;cachePut({url:cfg.url||'',ver,env});if(!drawOn)await loadDraws();render()
  return res
 }
 $('commit').onclick=()=>run(async()=>{
@@ -379,6 +392,7 @@ $('commit').onclick=()=>run(async()=>{
  if(!wk){alert('更新の合言葉を入力してください。');return}
  try{
   let res
+  if(op.action==='draw'||op.action==='ddel'){await saveDraws(op,wk);return}
   if(op.action==='rollback'){res=await request('rollback',{base:ver,to:op.to},wk);$('modal').close();await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})}
   else{
    if(op.action==='head'){
@@ -395,7 +409,8 @@ $('commit').onclick=()=>run(async()=>{
  }catch(e){
   if(e!=='conflict')throw e
   await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})
-  if(op.action==='import')review(op.batch,'他の人が先に更新しました。最新の版に対する差分を再確認してください。')
+  if(op.action==='draw')reviewDraws(op.list,op.errs,'他の人が先に図面を更新しました。最新の状態で再確認してください。')
+  else if(op.action==='import')review(op.batch,'他の人が先に更新しました。最新の版に対する差分を再確認してください。')
   else modal('更新を中止しました',[['他の人が更新しました。最新の一覧から操作し直してください。','bad']])
  }
 })
@@ -451,10 +466,10 @@ function render(){
  subLine()
  const rows=data.rows,ok=rows.filter(r=>clean(r.v[7])==='受注確定').length,blank=rows.filter(r=>!clean(r.v[7])).length,nop=rows.filter(r=>!r.pics.length).length
  $('info').textContent=connected?'全 '+rows.length+' 件　／　受注確定 '+ok+' 件':''
- $('lockbtn').hidden=!connected
+ $('lockbtn').hidden=!connected;$('importD').hidden=$('drawlist').hidden=!drawOn
  const tile=(t,n,c)=>{const d=document.createElement('div');d.className='tile '+c+(n===0&&/warn/.test(c)?' zero':'');d.innerHTML='<small></small><b></b>';d.firstChild.textContent=t;d.lastChild.textContent=n;return d}
  const upd=data.saved?new Date(data.saved).toLocaleString('ja-JP'):'—'
- $('tiles').replaceChildren(tile('総件数',rows.length,''),tile('受注確定',ok,'ok'),tile('状況が空欄（要入力）',blank,'warn'),tile('写真なし',nop,'warn'),tile('最終更新（第'+ver+'版）',upd,''))
+ $('tiles').replaceChildren(tile('総件数',rows.length,''),tile('受注確定',ok,'ok'),tile('状況が空欄（要入力）',blank,'warn'),tile('写真なし',nop,'warn'),...(drawOn?[tile('図面なし',rows.filter(r=>!drawsOf(r).length).length,'warn')]:[]),tile('最終更新（第'+ver+'版）',upd,''))
  $('tiles').lastChild.querySelector('b').style.fontSize='15px'
  const st=group(stOf),cu=group(cuOf),ca=group(caOf)
  options($('fSt'),'st',st,'すべての状況');options($('fCu'),'cu',cu,'すべての客先');options($('fCa'),'ca',ca,'すべての車型')
@@ -463,7 +478,8 @@ function render(){
  const shown=rows.filter(r=>(!f.st||stOf(r)===f.st)&&(!f.cu||(cuOf(r)||'（空欄）')===f.cu)&&(!f.ca||(caOf(r)||'（空欄）')===f.ca)&&(!q||[...r.v,caOf(r),cuOf(r)].some(x=>clean(x).toUpperCase().includes(q))))
  $('count').textContent=shown.length+' / '+rows.length+' 件を表示'
  const cols=$('cols'),names=$('names');cols.replaceChildren();names.replaceChildren()
- const wsum=WIDTH.reduce((a,b)=>a+b);WIDTH.forEach((w,i)=>{const c=document.createElement('col');c.style.width=(w/wsum*100)+'%';cols.append(c);const h=document.createElement('th');h.textContent=head(i)||'';names.append(h)})
+ const dmap=drawMap(),wsum=WIDTH.reduce((a,b)=>a+b)+DWIDTH;WIDTH.forEach((w,i)=>{const c=document.createElement('col');c.style.width=(w/wsum*100)+'%';cols.append(c);const h=document.createElement('th');h.textContent=head(i)||'';names.append(h)
+  if(i===6){const c2=document.createElement('col');c2.style.width=(DWIDTH/wsum*100)+'%';cols.append(c2);const h2=document.createElement('th');h2.textContent='図面';names.append(h2)}})
  const body=$('list');body.replaceChildren()
  for(const r of shown){
   const tr=body.insertRow();tr.onclick=()=>detail(r)
@@ -472,14 +488,15 @@ function render(){
    const ei=i===1?2:i-2;if(i>=1&&i<=3&&!clean(r.v[i])&&r.e&&r.e[ei]){c.textContent=r.e[ei]}
    if(i===4||i===11)c.className='t';if([5,8,9,10,14].includes(i))c.className='n'
    if(i===7){c.textContent=clean(r.v[7])?r.v[7]:'空欄';c.className=cls(stOf(r))}
-   if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j)};c.append(m)})}
+   if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j,drawsOf(r))};c.append(m)});drawCell(tr.insertCell(),r,dmap)}
   }
  }
 }
-let zs=[],zi=0
-function zoomOpen(ids,i){zs=ids;zi=i;zshow();$('zoom').showModal()}
+let zs=[],zi=0,zd=[]
+function zoomOpen(ids,i,ds=[]){zs=ids;zi=i;zd=ds;$('zdraw').hidden=!ds.length;zshow();$('zoom').showModal()}
 function zshow(){$('big').src=urlOf(zs[zi]);$('cap').textContent=(zi+1)+' / '+zs.length;$('prev').hidden=$('next').hidden=zs.length<2}
 $('prev').onclick=()=>{zi=(zi+zs.length-1)%zs.length;zshow()};$('next').onclick=()=>{zi=(zi+1)%zs.length;zshow()}
+$('zdraw').onclick=()=>{$('zoom').close();drawOpen(zd,0)}
 $('zclose').onclick=$('big').onclick=()=>$('zoom').close()
 $('q').oninput=()=>{f.q=$('q').value;render()}
 $('fSt').onchange=()=>{f.st=$('fSt').value;render()};$('fCu').onchange=()=>{f.cu=$('fCu').value;render()};$('fCa').onchange=()=>{f.ca=$('fCa').value;render()}
@@ -498,8 +515,9 @@ $('cancel').onclick=()=>$('modal').close()
 function detail(r){
  const kv=document.createElement('div');kv.className='kv'
  for(let i=0;i<15;i++){if(i===6||!r.v[i])continue;const a=document.createElement('span');a.textContent=head(i)||letters[i];const b=document.createElement('span');b.textContent=r.v[i];kv.append(a,b)}
- const th=document.createElement('div');th.className='thumbs';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.onclick=()=>zoomOpen(r.pics,j);th.append(m)})
- modal('明細　'+(cuOf(r))+' / '+(r.v[4]||''),[kv,th,['削除する場合は更新の合言葉を入力して「削除」を押します（履歴から戻せます）。','']],{action:'delete',k:r.k,base:ver},'削除')
+ const th=document.createElement('div');th.className='thumbs';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.onclick=()=>zoomOpen(r.pics,j,drawsOf(r));th.append(m)})
+ const dr=drawBox(r)
+ modal('明細　'+(cuOf(r))+' / '+(r.v[4]||''),[kv,th,dr,['明細を削除する場合は更新の合言葉を入力して「削除」を押します（履歴から戻せます）。','']],{action:'delete',k:r.k,base:ver},'削除')
 }
 $('history').onclick=()=>run(async()=>{
  const h=(await request('hist')).history
@@ -521,7 +539,7 @@ $('url').oninput=link
 $('login').onclick=()=>run(async()=>{const key=$('pass').value;$('pass').value='';await connect({url:native?'':$('url').value.trim(),key,auto:$('auto').checked,remember:$('remember').checked})})
 $('forget').onclick=async()=>{
  if(!confirm('接続設定と端末の控え（暗号化済み）を消去します。'))return
- save('cfg',null);await cacheDel();cfg={};pass='';connected=offline=false;data=emptyData();doc=null;ver=0;$('url').value=$('pass').value='';$('auto').checked=$('remember').checked=false;link();render();note('接続情報を消去しました。')
+ save('cfg',null);await cacheDel();cfg={};pass='';connected=offline=false;data=emptyData();doc=null;ver=0;clearDraws();$('url').value=$('pass').value='';$('auto').checked=$('remember').checked=false;link();render();note('接続情報を消去しました。')
 }
 $('auto').onchange=()=>{cfg.auto=$('auto').checked;if(cfg.url!==undefined)prefs()}
 $('remember').onchange=()=>{cfg.remember=$('remember').checked;if(cfg.url!==undefined||native)prefs()}
@@ -531,10 +549,10 @@ $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl)take(fl)}
 function take(file){run(async()=>{if(!connected)throw 'noconn';note('Excelを確認しています…');review(await parseExcel(file));note('内容を確認しました。「登録」を押すまでデータは変わりません。')})}
 let dragN=0
-addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragN++;$('over').hidden=false;$('import').classList.add('on')}})
-addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('over').hidden=true;$('import').classList.remove('on')}})
+addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragN++;$('over').hidden=false;$('import').classList.add('on');$('importD').classList.add('on')}})
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('over').hidden=true;$('import').classList.remove('on');$('importD').classList.remove('on')}})
 addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()})
-addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();dragN=0;$('over').hidden=true;$('import').classList.remove('on');if(e.dataTransfer.files.length!==1)return note('Excelは1件ずつドロップしてください。',true);take(e.dataTransfer.files[0])})
+addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();dragN=0;$('over').hidden=true;$('import').classList.remove('on');$('importD').classList.remove('on');const fl=[...e.dataTransfer.files],xs=fl.filter(x=>/\.xls[xm]?$/i.test(x.name));if(xs.length){if(fl.length!==1)return note('Excelは1件ずつ、図面とは別にドロップしてください。',true);return take(fl[0])}if(fl.length)takeDraws(fl)})
 
 function zip(files){
  const e=new TextEncoder(),parts=[],dirs=[];let offset=0,size=0
@@ -599,11 +617,189 @@ $('excel').onclick=()=>{
  try{const a=document.createElement('a');a.href=URL.createObjectURL(photoExcel(data));a.download='新規受注状況_'+new Date().toLocaleDateString('sv-SE')+'_第'+ver+'版.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch(e){console.error(e);note('Excelを作成できませんでした。',true)}
 }
 
+/* ---------- 図面（暗号化して保管。ファイル名＝品番で自動ひも付け）----------
+   索引 draws=[{id,parts,n:ファイル名,p:品番キー,t:種類,s:バイト数,h:内容のSHA-256,at:登録日時}] も暗号化して保存。
+   受注の版とは別に管理するので、履歴から受注を戻しても図面のひも付けは変わらない。 */
+const PDFJS=native?'https://overbridge038-lnk.github.io/sinki-jyutyuu-kanri/pdfjs/':new URL('pdfjs/',location.href).href
+const DMAX=30000000 // 図面1件の上限（バイト）
+let draws=[],dver=-1,dkey=null,drawOn=false,drawErr='',dtok=0,dzoom=1,dnow=null
+const dcache=new Map() // 直前に開いた図面だけ、この画面のメモリに置く（ロックで消える）
+var drawTask=null
+function clearDraws(){draws=[];dver=-1;dkey=null;drawOn=false;drawErr='';dcache.clear();closeDraw()}
+async function loadDraws(){
+ draws=[];dver=-1;drawOn=false;drawErr=''
+ if(offline||!dkey)return
+ try{const r=await request('dget');draws=r.index?(await open(JSON.parse(r.index),dkey)).draws:[];dver=r.dver;drawOn=true}
+ catch(e){drawErr=e==='input'?'version':typeof e==='string'?e:'decrypt';draws=[]}
+}
+const strip=s=>String(s).normalize('NFKC').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'')
+/* 品番キー：E列の1行目と、その最初の語。2行目以降は、数字を含む品番らしい行だけ */
+function partKeys(r){
+ const out=new Set(),looks=x=>/^[\x21-\x7e]+$/.test(x)&&/\d/.test(x)&&strip(x).length>=5
+ String(r.v[4]||'').normalize('NFKC').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((l,i)=>{const w=l.split(/\s+/)[0];if(!i||looks(l))out.add(strip(l));if(looks(w))out.add(strip(w))})
+ out.delete('');return [...out]
+}
+/* ファイル名→品番キー。完全一致か「品番＋（_ 空白 かっこ 点）＋補足」だけを認める。-02 など続きの番号は別の品番かもしれないので止める */
+function matchName(name,keys){
+ const s=name.normalize('NFKC').replace(/\.[^.]+$/,'').trim();if(keys.has(strip(s)))return strip(s)
+ for(let i=s.length-1;i>0;i--)if(/[_\s(\[.【]/.test(s[i])&&keys.has(strip(s.slice(0,i))))return strip(s.slice(0,i))
+ return ''
+}
+function drawMap(){const m=new Map();for(const d of draws){if(!m.has(d.p))m.set(d.p,[]);m.get(d.p).push(d)}return m}
+function drawsOf(r,m=drawMap()){return partKeys(r).flatMap(k=>m.get(k)||[]).sort((a,b)=>a.at<b.at?1:-1)}
+const jday=t=>new Date(t).toLocaleDateString('ja-JP')
+function drawCell(c,r,m){
+ c.className='dw';if(!drawOn){c.textContent='—';c.title=offline?'図面は通信できるときだけ開けます':'図面を読み込めていません';return}
+ const ds=drawsOf(r,m);if(!ds.length){c.textContent='未登録';return}
+ const b=document.createElement('button');b.textContent=ds.length>1?'開く\n（'+ds.length+'件）':'開く';b.style.whiteSpace='pre-line';b.onclick=e=>{e.stopPropagation();drawOpen(ds,0)};c.append(b)
+}
+function drawRow(d,extra=''){
+ const x=document.createElement('div');x.className='dl';const s=document.createElement('span');s.textContent='📐 '+d.n+'（'+jday(d.at)+'登録）'+extra
+ const o=document.createElement('button');o.textContent='開く';o.onclick=()=>drawOpen([d],0)
+ const k=document.createElement('button');k.textContent='図面を削除';k.className='bad';k.onclick=()=>modal('図面の削除',[['「'+d.n+'」を削除します。図面は受注の履歴からは戻せません（必要なら、もう一度登録します）。','']],{action:'ddel',id:d.id},'図面を削除')
+ x.append(s,o,k);return x
+}
+function drawBox(r){
+ const box=document.createElement('div');if(!drawOn)return box
+ drawsOf(r).forEach(d=>box.append(drawRow(d)))
+ const key=partKeys(r)[0];if(key){const b=document.createElement('button');b.textContent='この明細に図面を付ける（ファイル名は何でも可）';b.onclick=()=>{drawTask={key};$('fileD').click()};box.append(b)}
+ return box
+}
+$('drawlist').onclick=()=>{
+ const have=new Map(data.rows.flatMap(r=>partKeys(r).map(k=>[k,String(r.v[4]).trim().split(/\r?\n/)[0]]))),lost=draws.filter(d=>!have.has(d.p)),rest=draws.filter(d=>have.has(d.p)).sort((a,b)=>a.n<b.n?-1:1)
+ modal('図面一覧　／　'+draws.length+' 件',[...(draws.length?[]:[['まだ図面はありません。','']]),...(lost.length?[['⚠ 一覧に明細が無い図面 '+lost.length+' 件（不要なら削除してください）','bad']]:[]),...lost.map(d=>drawRow(d,'　⚠明細なし')),...rest.map(d=>drawRow(d,strip(d.n.replace(/\.[^.]+$/,''))===d.p?'':'　→　'+have.get(d.p)))])
+}
+
+/* 登録前の確認 */
+$('importD').onclick=()=>{drawTask=null;$('fileD').click()}
+$('fileD').oncancel=()=>{drawTask=null}
+$('fileD').onchange=e=>{const fl=[...e.target.files],t=drawTask;drawTask=null;e.target.value='';if(fl.length)takeDraws(fl,t?.key)}
+function kindOf(b){
+ if(b[0]===0xff&&b[1]===0xd8)return 'image/jpeg'
+ if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)return 'image/png'
+ return new TextDecoder('latin1').decode(b.subarray(0,1024)).includes('%PDF-')?'application/pdf':''
+}
+function takeDraws(files,forced=''){run(async()=>{
+ if(!connected)throw 'noconn'
+ if(!doc)return note('図面の前に、受注のExcelを登録してください。',true)
+ if(!drawOn)throw offline?'network':drawErr||'version'
+ const keys=new Set(data.rows.flatMap(partKeys)),list=[],errs=[],names=new Set();let n=0
+ for(const file of files){
+  note('図面を確認しています… '+(++n)+'/'+files.length)
+  if(!/\.(pdf|jpe?g|png)$/i.test(file.name)){errs.push(file.name+'　PDF・JPG・PNGではありません（TIFF・CADはPDFに変換、フォルダーは中のファイルを選ぶ）');continue}
+  if(file.size>DMAX){errs.push(file.name+'　30MBを超えています');continue}
+  const p=forced||matchName(file.name,keys);if(!p){errs.push(file.name+'　同じ品番が一覧にありません（ファイル名を確認）');continue}
+  const nk=p+'|'+file.name.normalize('NFKC').toUpperCase();if(names.has(nk)){errs.push(file.name+'　同じ名前が2つあります');continue}
+  let b;try{b=new Uint8Array(await file.arrayBuffer())}catch{errs.push(file.name+'　読み込めません');continue}
+  const t=kindOf(b);if(!t){errs.push(file.name+'　中身がPDF・JPG・PNGではありません');continue}
+  try{const v=await viewOf(b,t);v.close()}catch(e){if(e==='pdfjs')throw e;errs.push(file.name+(e?.name==='PasswordException'?'　パスワード付きのPDFです（外してから登録）':'　壊れていて開けません'));continue}
+  names.add(nk);list.push({file,n:file.name,p,t,s:b.length,h:await sha(b)})
+ }
+ reviewDraws(list,errs);note('図面を確認しました。「登録」を押すまでデータは変わりません。')
+})}
+const sameDraw=x=>draws.find(d=>d.p===x.p&&d.n.normalize('NFKC').toUpperCase()===x.n.normalize('NFKC').toUpperCase())
+function reviewDraws(list,errs,msg=''){
+ const add=[],rep=[],same=[];for(const x of list){const o=sameDraw(x);(o?o.h===x.h?same:rep:add).push(x)}
+ const label=x=>{const rs=data.rows.filter(r=>partKeys(r).includes(x.p));return x.n+'　→　'+[...new Set(rs.map(r=>cuOf(r)+' / '+String(r.v[4]).replace(/\s*\n\s*/g,' ')))].join('、')}
+ const lines=[];if(msg)lines.push([msg,'bad'])
+ lines.push(['新規 '+add.length+' 件　差し替え '+rep.length+' 件　変更なし '+same.length+' 件　エラー '+errs.length+' 件','b'])
+ errs.forEach(e=>lines.push(['✖ '+e+'（登録しません）','bad']))
+ rep.forEach(x=>lines.push(['✎ 差し替え　'+label(x)+'（前の図面は削除します）','']))
+ add.forEach(x=>{const o=draws.filter(d=>d.p===x.p);lines.push(['＋ 新規　'+label(x),'']);if(o.length)lines.push(['⚠ この品番には '+o.map(d=>d.n).join('、')+' もあります。両方残ります（古い図面なら、図面一覧から削除）','bad'])})
+ const todo=[...rep,...add]
+ modal('図面の登録確認',lines,todo.length?{action:'draw',list:todo,errs}:null,todo.length?'図面を登録':'')
+}
+
+/* 暗号化して送る。5件ごとに確定するので、途中で切れても確定した分は残る（同じ図面をもう一度落とせば続きから） */
+const aad=id=>enc.encode('draw:'+id)
+async function putDraws(files,next,del,wk){
+ const index=JSON.stringify(await seal({draws:next},dkey,null))
+ const r=await request('dput',{base:dver,files:files.map(x=>({id:x.id,parts:x.parts})),del:del.map(x=>({id:x.id,parts:x.parts})),index,n:next.length},wk)
+ draws=next;dver=r.dver;del.forEach(x=>dcache.delete(x.id));render()
+}
+async function saveDraws(op,wk){
+ if(op.action==='ddel'){
+  const d=draws.find(x=>x.id===op.id);if(!d)throw 'missing'
+  note('図面を削除しています…');await putDraws([],draws.filter(x=>x!==d),[d],wk);$('modal').close();note('図面「'+d.n+'」を削除しました。');return
+ }
+ let buf=[],done=0
+ const flush=async()=>{
+  if(!buf.length)return
+  const del=buf.map(sameDraw).filter(Boolean)
+  await putDraws(buf,[...draws.filter(d=>!del.includes(d)),...buf],del,wk);done+=buf.length;buf=[]
+ }
+ try{
+  for(let j=0;j<op.list.length;j++){
+   const x=op.list[j],id=Array.from(rnd(9),b=>b.toString(16).padStart(2,'0')).join(''),iv=rnd(12)
+   const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(id)},dkey,await x.file.arrayBuffer()))
+   const s=b64(iv)+b64(c),parts=Math.ceil(s.length/PART)
+   for(let i=0;i<parts;i++){note('図面を送信中 '+(j+1)+'/'+op.list.length+'件目（'+(i+1)+'/'+parts+'）…');await request('part',{draw:true,up:id,i,data:s.slice(i*PART,(i+1)*PART)},wk)}
+   buf.push({id,parts,n:x.n,p:x.p,t:x.t,s:x.s,h:x.h,at:new Date().toISOString()})
+   if(buf.length>=5||buf.reduce((a,b)=>a+b.parts,0)>=15)await flush()
+  }
+  await flush()
+ }catch(e){if(done&&e!=='conflict'){$('modal').close();const m=errors[e]||'';note('図面 '+done+'/'+op.list.length+' 件まで登録しました。残りは止まりました。同じ図面をもう一度落とすと続きから登録できます。［'+(typeof e==='string'?e:'処理エラー')+'］'+m,true);return}throw e}
+ $('modal').close();note('図面 '+done+' 件を登録しました。')
+}
+
+/* 図面を画面の中だけで表示する（PDFは pdfjs フォルダーの部品で描く。端末にファイルを残さない） */
+let pdfLib=null
+async function loadPdf(){if(!pdfLib){try{const m=await import(PDFJS+'pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs';pdfLib=m}catch(e){console.error(e);throw 'pdfjs'}}return pdfLib}
+async function viewOf(bytes,type){ // → {pages:[{w,h,draw(canvas,scale)}],close()}
+ if(type!=='application/pdf'){
+  const m=await createImageBitmap(new Blob([bytes],{type}))
+  return {pages:[{w:m.width,h:m.height,draw:async(c)=>{c.getContext('2d').drawImage(m,0,0,c.width,c.height)}}],close:()=>m.close()}
+ }
+ const lib=await loadPdf(),task=lib.getDocument({data:bytes.slice(),isEvalSupported:false,cMapUrl:PDFJS+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS+'standard_fonts/',verbosity:0})
+ try{
+  const pdf=await task.promise,pages=[]
+  for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),v=p.getViewport({scale:1});pages.push({w:v.width,h:v.height,draw:(c,sc)=>p.render({canvasContext:c.getContext('2d'),viewport:p.getViewport({scale:sc})}).promise})}
+  return {pages,close:()=>task.destroy()}
+ }catch(e){task.destroy();throw e}
+}
+async function drawBytes(d){
+ if(dcache.has(d.id))return dcache.get(d.id)
+ let s='';for(let i=0;i<d.parts;i++){$('dmsg').textContent='図面を受信中 '+(i+1)+'/'+d.parts+' …';s+=(await request('dchunk',{id:d.id,i})).data}
+ let b;try{b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(s.slice(0,16)),additionalData:aad(d.id)},dkey,unb64(s.slice(16))))}catch{throw 'decrypt'}
+ if(dkey){dcache.set(d.id,b);if(dcache.size>3)dcache.delete(dcache.keys().next().value)}
+ return b
+}
+function freeDraw(){dtok++;if(dnow){dnow.close();dnow=null}$('darea').querySelectorAll('canvas').forEach(c=>c.width=c.height=0);$('darea').replaceChildren()}
+function closeDraw(){freeDraw();if($('dview').open)$('dview').close()}
+async function drawOpen(list,i){
+ freeDraw();const tok=dtok,d=list[i];dzoom=1
+ $('dcap').textContent=d.n+'（'+jday(d.at)+'登録）';$('dmsg').className='';$('dmsg').textContent='図面を受信中 …'
+ $('dtabs').replaceChildren(...(list.length>1?list.map((x,j)=>{const b=document.createElement('button');b.textContent=(j+1)+(j?'':'（新しい）');b.title=x.n;b.className=j===i?'on':'';b.onclick=()=>drawOpen(list,j);return b}):[]))
+ if(!$('dview').open)$('dview').showModal()
+ try{
+  const v=await viewOf(await drawBytes(d),d.t);if(tok!==dtok){v.close();return}
+  dnow=v;await paint()
+ }catch(e){if(tok!==dtok)return;console.error(e);$('dmsg').className='bad';$('dmsg').textContent=e==='missing'?'図面の本体が見つかりません。登録し直してください。':errors[e]||'図面を表示できませんでした。閉じてもう一度開いてください。'}
+}
+let painting=0
+async function paint(){
+ const me=++painting,tok=dtok,v=dnow,area=$('darea');if(!v)return
+ const fx=(area.scrollLeft+area.clientWidth/2)/Math.max(1,area.scrollWidth),fy=(area.scrollTop+area.clientHeight/2)/Math.max(1,area.scrollHeight),first=!area.childElementCount
+ $('dmsg').textContent='表示しています…';$('dminus').disabled=dzoom<=1;$('dplus').disabled=dzoom>=8
+ const cap=16e6/Math.min(4,v.pages.length),fit=area.clientWidth-20,out=[]
+ for(const p of v.pages){
+  const css=Math.min(fit/p.w,(area.clientHeight-16)/p.h)*dzoom,sc=Math.min(css*Math.min(2,devicePixelRatio||1),Math.sqrt(cap/(p.w*p.h)))
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.floor(p.w*sc));c.height=Math.max(1,Math.floor(p.h*sc));c.style.width=p.w*css+'px';c.style.height=p.h*css+'px'
+  await p.draw(c,sc);if(me!==painting||tok!==dtok){c.width=0;return}out.push(c)
+ }
+ area.querySelectorAll('canvas').forEach(c=>c.width=0);area.replaceChildren(...out)
+ if(!first){area.scrollLeft=fx*area.scrollWidth-area.clientWidth/2;area.scrollTop=fy*area.scrollHeight-area.clientHeight/2}
+ $('dmsg').textContent=v.pages.length>1?'全 '+v.pages.length+' ページ（下へ動かすと続き）':''
+}
+const zoomBy=k=>{dzoom=Math.max(1,Math.min(8,dzoom*k));paint().catch(e=>{console.error(e);$('dmsg').textContent='表示できませんでした。閉じてもう一度開いてください。'})}
+$('dplus').onclick=()=>zoomBy(1.5);$('dminus').onclick=()=>zoomBy(1/1.5);$('dclose').onclick=closeDraw;$('dview').onclose=freeDraw
+errors.pdfjs='PDFの表示部品（pdfjs フォルダー）を読み込めません。通信を確認してください。'
+
 /* ---------- 自動確認・ロック・起動 ---------- */
 function poll(){if(connected&&cfg.auto&&!working&&!$('modal').open&&!$('settings').open)run(()=>refresh(false))}
 addEventListener('online',poll);setInterval(poll,600000)
 for(const ev of ['pointerdown','keydown','wheel','touchstart'])addEventListener(ev,()=>idle=Date.now(),{passive:true})
-setInterval(()=>{if(connected&&!cfg.remember&&Date.now()-idle>=900000)lockNow()},30000)
+setInterval(()=>{if(connected&&!cfg.remember&&!working&&Date.now()-idle>=900000)lockNow()},30000)
 /* 文字の大きさ（端末ごとに記憶）とグラフの開閉 */
 let fs=load('fs',22)
 function fsSet(n){fs=Math.max(14,Math.min(32,n));document.documentElement.style.setProperty('--fs',fs+'px');save('fs',fs);$('fsDown').disabled=fs<=14;$('fsUp').disabled=fs>=32}
