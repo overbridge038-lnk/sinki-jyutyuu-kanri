@@ -51,26 +51,30 @@ td.dw{padding:3px;word-break:keep-all}td.dw button{width:100%;min-height:3em;pad
 #toast{position:fixed;left:3%;right:3%;bottom:1em;z-index:15;padding:.7em 1em;border-radius:10px;background:#00584d;color:#fff;font-weight:bold;font-size:1.1rem;text-align:left;box-shadow:0 3px 14px #0006}#toast.bad{background:#ab331c;color:#fff}
 label.c{display:flex;gap:.4em;align-items:center}
 input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;padding:0}
+.pick{border:2px solid #ab331c;border-radius:8px;padding:.4em .7em;margin:.4em 0;overflow-wrap:anywhere}.pick.ok{border-color:#007567}.pick b{color:#ab331c}.pick.ok b{color:#00584d}.pick select{width:100%;min-height:2.8em;margin-top:.3em}
+.xl{background:#fff;margin:1em auto;padding:1.2em;max-width:34em;border-radius:10px}.xl a{display:block;background:#007567;color:#fff;border-radius:10px;padding:.9em;font-size:1.2rem;font-weight:bold;text-decoration:none;margin:.6em 0}
 </style></head><body>
 <header><b>▥</b> 受注管理 <small id="mode"></small></header>
 <main>
 <nav><h1>新規受注状況</h1><span id="info"></span>
-<button id="fresh" class="go">今すぐ更新</button><button id="excel">Excelでダウンロード</button><button id="history">履歴</button><button id="drawlist">図面一覧</button><button id="lockbtn">ロック</button><button id="setbtn">設定</button><button id="fsDown" aria-label="文字を小さく">文字 －</button><button id="fsUp" aria-label="文字を大きく">文字 ＋</button></nav>
+<button id="fresh" class="go">今すぐ更新</button><button id="excel">Excelでダウンロード</button><button id="history">履歴</button><button id="drawlist">図面・書類一覧</button><button id="lockbtn">ロック</button><button id="setbtn">設定</button><button id="fsDown" aria-label="文字を小さく">文字 －</button><button id="fsUp" aria-label="文字を大きく">文字 ＋</button></nav>
 <details id="how"><summary>使いかた（ここを読めば誰でも同じ手順）</summary>
 <p><b>見る</b>：合言葉で接続 → 一覧・写真・グラフが出ます。グラフの棒を押すと、その状況・客先・車型だけに絞れます（見える化）。行を押すと明細と写真の拡大。</p>
 <p><b>足す・直す</b>：「Excelでダウンロード」で最新を取り、Excelに行を追加／状況を直す → 緑の点線の枠（Excelをここへドラッグ＆ドロップ）へ落とす → 内容を確認 → 更新の合言葉で登録。入力は一度だけ、転記はしません。</p>
 <p><b>品番・品名などを直す</b>：一覧の行を押す →「この明細を直す」→ 書きかえて「変更内容を確認」→ 前と後を見くらべ、更新の合言葉で登録。次にExcelを取り込んでも手で直した値は残り、図面も新しい品番に付け替わります。まちがえたら「履歴」から戻せます。</p>
 <p><b>治具単価を直す</b>：上の「単価を手で変更」→ 数字を直す → 更新の合言葉で変更。次にExcelを取り込んでも、手で直した値が残ります。</p>
 <p><b>図面を見る</b>：「図面」の欄の「開く」を押す → 画面いっぱいに出ます。「－」「＋」で大きさを変えます。端末に図面ファイルは残りません。</p>
-<p><b>図面を登録する</b>：ファイル名を品番にする（例 12345-67890.pdf）→ 青い点線の枠へまとめて落とす → ひも付いた品番を確認 → 更新の合言葉で登録。同じ名前は差し替え、「品番_2.pdf」のように後ろへ足すと同じ品番に追加。左右共通の図面は「12345_6-67890.pdf」か「12345(6)-67890.pdf」で、12345-67890 と 12346-67890 の両方に付きます。品番が一覧に無い図面は赤字で止めます。</p>
+<p><b>図面を登録する</b>：ファイル名を品番にする（例 12345-67890.pdf）→ 青い点線の枠へまとめて落とす → ひも付いた品番を確認 → 更新の合言葉で登録。同じ名前は差し替え、「品番_2.pdf」のように後ろへ足すと同じ品番に追加。左右共通の図面は「12345_6-67890.pdf」か「12345(6)-67890.pdf」で、12345-67890 と 12346-67890 の両方に付きます。品番が一覧に無い図面は赤字で止め、その場で品番を選べます。</p>
+<p><b>書類を登録する（治具資料・見積・生産準備計画書・部品検査法）</b>：図面と同じ青い点線の枠へ落とします。種類はファイル名の「塗装生産指示書」「治具資料」「見積」「生産準備計画書」「検査法」で見分け、品番はファイル名の途中にあっても読み取ります。一覧の同じ名前の列に「開く」が出ます。中身の品番がファイル名と違うときは赤字で知らせます。</p>
+<p><b>Excelの書類を見る</b>：「開く」→「Excelで開く」を押すと、この端末に保存されます（保存したファイルは暗号化されていません。見終わったら消してください）。</p>
 <p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き。Excelを取り込むと一覧は全部入れ替わり、Excelに無い行は消えます（図面は残り、まちがえても「履歴」から戻せます）。</p>
 <p><b>ミス防止（自働化・ポカヨケ）</b>：エラー行は赤字で先頭に出して登録から外します。他の人が先に更新していたら上書きせず確認し直します。登録前に新規・更新・変更なしの件数を必ず表示。まちがえても「履歴」から前の版に戻せます。</p>
-<p><b>機密</b>：GASとGoogleドライブには、受注も図面も暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
+<p><b>機密</b>：GASとGoogleドライブには、受注も図面・書類も暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
 <p id="note" role="status"></p>
 <div id="sub"></div>
 <section id="dash" hidden>
 <button id="import" class="zone">📥 新しいExcelを、ここへドラッグ＆ドロップ（一覧を全部入れ替え・押すと選べます）</button>
-<button id="importD" class="zone">📐 図面（ファイル名＝品番）を、ここへドラッグ＆ドロップ（まとめて可・押すと選べます）</button>
+<button id="importD" class="zone">📐 図面・治具資料・見積・生産準備計画書を、ここへドラッグ＆ドロップ（まとめて可・押すと選べます）</button>
 <div class="tiles" id="tiles"></div>
 <details id="graphs"><summary>グラフ（状況別・客先別・車型別の件数）　押すと開く／閉じる</summary><div class="charts"><div class="card"><h3>状況別の件数</h3><div class="bars" id="cSt"></div></div><div class="card"><h3>客先別の件数（緑＝受注確定）</h3><div class="bars" id="cCu"></div></div><div class="card"><h3>車型別の件数（緑＝受注確定）</h3><div class="bars" id="cCa"></div></div></div></details>
 <aside><input id="q" placeholder="品番・客先などで検索" aria-label="検索" spellcheck="false" autocomplete="off"><select id="fSt" aria-label="状況"></select><select id="fCu" aria-label="客先"></select><select id="fCa" aria-label="車型"></select><button id="clear">解除</button><button id="colbtn" hidden></button><b id="count"></b></aside>
@@ -92,13 +96,13 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <dialog id="zoom"><div class="row"><button id="prev">◀</button><button id="next">▶</button><b id="cap"></b><button id="zdraw" class="go">図面を開く</button><button id="zclose" style="margin-left:auto">閉じる</button></div><img id="big" alt="形状"></dialog>
 <dialog id="dview"><div class="row"><b id="dcap"></b><span id="dtabs" class="row"></span><button id="dminus" aria-label="小さく" style="margin-left:auto">－</button><button id="dplus" aria-label="大きく">＋</button><button id="dclose">閉じる</button></div><p id="dmsg" role="status"></p><div id="darea"></div></dialog>
-<input id="file" type="file" accept=".xlsx" hidden><input id="fileD" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple hidden>
+<input id="file" type="file" accept=".xlsx" hidden><input id="fileD" type="file" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xlsm,.xls" multiple hidden>
 <button id="toast" hidden></button>
-<div id="over" class="drop" hidden>ここにドロップ（Excel＝全部入れ替え ／ PDF・JPG・PNG＝図面の登録）</div>
+<div id="over" class="drop" hidden>ここにドロップ（受注のExcel＝全部入れ替え ／ 図面・書類＝登録）</div>
 
 <script>
 'use strict'
-const VER='ver2026-12-22k'
+const VER='ver2026-12-22m'
 const $=id=>document.getElementById(id)
 const letters=Array.from({length:78},(_,i)=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26)) // A～BZ列
 const colIx=s=>s.length>1?(s.charCodeAt(0)-64)*26+s.charCodeAt(1)-65:s.charCodeAt(0)-65
@@ -219,7 +223,7 @@ async function run(task){
 function lockNow(){pass='';connected=false;data=emptyData();doc=null;ver=0;clearDraws();revokeUrls();render();$('pass').value='';$('modal').open&&$('modal').close();$('zoom').open&&$('zoom').close();$('settings').open||$('settings').showModal();note('ロックしました。閲覧の合言葉で再接続してください。')}
 
 /* ---------- Excelを読む（写真付き原本）---------- */
-async function openBook(buf){
+function openZip(buf){
  const v=new DataView(buf),u=i=>v.getUint16(i,true),w=i=>v.getUint32(i,true)
  let end=buf.byteLength-22
  while(end>0&&w(end)!==0x06054b50)end--
@@ -236,6 +240,10 @@ async function openBook(buf){
   if(b.byteLength!==w(p+24))throw 'xlsx'
   return b
  }
+ return {entries,bytes,dec}
+}
+async function openBook(buf){
+ const {entries,bytes,dec}=openZip(buf)
  async function xml(name){const x=new DOMParser().parseFromString(dec.decode(await bytes('xl/'+name)),'application/xml');if(x.querySelector('parsererror'))throw 'xlsx';return x}
  const has=n=>entries.has('xl/'+n),nodes=(x,t)=>Array.from(x.getElementsByTagNameNS('*',t))
  function strings(e){return nodes(e,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')}
@@ -460,7 +468,7 @@ $('commit').onclick=()=>run(async()=>{
    report(e);$('prog').textContent='✖ まだ登録できていません。'+$('note').textContent;$('write').focus();return
   }
   await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})
-  if(op.action==='draw')reviewDraws(op.list,op.errs,'他の人が先に図面を更新しました。最新の状態で再確認してください。')
+  if(op.action==='draw')reviewDraws(op.all,op.errs,'他の人が先に図面を更新しました。最新の状態で再確認してください。')
   else if(op.action==='edit')confirmEdit(op.k,op.ch,'他の人が先に更新しました。最新の内容で、もう一度確認してください。')
   else if(op.action==='import')review(op.batch,'他の人が先に更新しました。最新の版に対する差分を再確認してください。')
   else modal('更新を中止しました',[['他の人が更新しました。最新の一覧から操作し直してください。','bad']])
@@ -524,9 +532,9 @@ function render(){
  const rows=data.rows,ok=rows.filter(r=>clean(r.v[7])==='受注確定').length,blank=rows.filter(r=>!clean(r.v[7])).length,nop=rows.filter(r=>!r.pics.length).length
  $('info').textContent=connected?'全 '+rows.length+' 件　／　受注確定 '+ok+' 件':''
  $('lockbtn').hidden=!connected;$('importD').hidden=$('drawlist').hidden=!drawOn
- const tile=(t,n,c)=>{const d=document.createElement('div');d.className='tile '+c+(n===0&&/warn/.test(c)?' zero':'');d.innerHTML='<small></small><b></b>';d.firstChild.textContent=t;d.lastChild.textContent=n;return d}
+ const dm0=drawMap(),tile=(t,n,c)=>{const d=document.createElement('div');d.className='tile '+c+(n===0&&/warn/.test(c)?' zero':'');d.innerHTML='<small></small><b></b>';d.firstChild.textContent=t;d.lastChild.textContent=n;return d}
  const upd=data.saved?new Date(data.saved).toLocaleString('ja-JP'):'—'
- $('tiles').replaceChildren(tile('総件数',rows.length,''),tile('受注確定',ok,'ok'),tile('状況が空欄（要入力）',blank,'warn'),tile('写真なし',nop,'warn'),...(drawOn?[tile('図面なし',rows.filter(r=>!drawsOf(r).length).length,'warn')]:[]),tile('最終更新（第'+ver+'版）',upd,''))
+ $('tiles').replaceChildren(tile('総件数',rows.length,''),tile('受注確定',ok,'ok'),tile('状況が空欄（要入力）',blank,'warn'),tile('写真なし',nop,'warn'),...(drawOn?[tile('図面なし',rows.filter(r=>!drawsOf(r,dm0,['']).length).length,'warn')]:[]),tile('最終更新（第'+ver+'版）',upd,''))
  $('tiles').lastChild.querySelector('b').style.fontSize='15px'
  const st=group(stOf),cu=group(cuOf),ca=group(caOf)
  options($('fSt'),'st',st,'すべての状況');options($('fCu'),'cu',cu,'すべての客先');options($('fCa'),'ca',ca,'すべての車型')
@@ -536,21 +544,23 @@ function render(){
  $('count').textContent=shown.length+' / '+rows.length+' 件を表示'
  const cols=$('cols'),hr=$('names');cols.replaceChildren();hr.replaceChildren()
  const nm=names(data.head,NC()),dmap=drawMap(),filled=nm.map((x,i)=>rows.some(r=>clean(i in EI?eff(r,i):r.v[i])))
- const vis=nm.map((x,i)=>i).filter(i=>[4,6,7].includes(i)||filled[i]||(allCols&&i>0&&!x0(nm[i]))),empty=nm.filter((x,i)=>i>0&&!x0(x)&&!filled[i]&&![4,6,7].includes(i)).length
+ const kc=kindCols(),at=new Map();for(const [id,i] of kc)if(i>=0)at.set(i,[...(at.get(i)||[]),id])
+ const vis=nm.map((x,i)=>i).filter(i=>[4,6,7].includes(i)||at.has(i)||filled[i]||(allCols&&i>0&&!x0(nm[i]))),empty=nm.filter((x,i)=>i>0&&!x0(x)&&!filled[i]&&!at.has(i)&&![4,6,7].includes(i)).length
  $('colbtn').hidden=!empty;$('colbtn').textContent=allCols?'空の列をかくす（'+empty+'）':'空の列も出す（'+empty+'）'
- const list=[];for(const i of vis){list.push([i,emOf(i,nm[i].id)]);if(i===6)list.push([-1,DWIDTH])}
+ const list=[];for(const i of vis){list.push([i,at.has(i)?Math.max(DWIDTH,emOf(i,nm[i].id)):emOf(i,nm[i].id)]);if(i===6){list.push([-1,DWIDTH]);KINDS.forEach((k,j)=>{if(j&&kc.get(k.id)<0&&draws.some(d=>d.c===k.id))list.push([-1-j,DWIDTH])})}} // Excelに列が無い種類も、書類があれば図面の右に出す
  const sum=list.reduce((a,x)=>a+x[1],0);$('tbl').style.minWidth=sum+'em';$('art').style.minWidth='calc('+(sum*.9).toFixed(2)+'rem + 2px)'
- for(const [i,w] of list){const c=document.createElement('col');c.style.width=(w/sum*100)+'%';cols.append(c);const t=document.createElement('th');t.textContent=i<0?'図面':x0(nm[i])?'':i>7?nm[i].label:head(i);if(i===4)t.className='pn';hr.append(t)}
+ for(const [i,w] of list){const c=document.createElement('col');c.style.width=(w/sum*100)+'%';cols.append(c);const t=document.createElement('th');t.textContent=i<0?KINDS[-1-i].name:x0(nm[i])?'':i>7?nm[i].label:head(i);if(i===4)t.className='pn';hr.append(t)}
  const body=$('list');body.replaceChildren()
  for(const r of shown){
   const tr=body.insertRow();tr.onclick=()=>detail(r)
   for(const [i] of list){
-   const c=tr.insertCell();if(i<0){drawCell(c,r,dmap);continue}
-   const val=eff(r,i);c.textContent=val
+   const c=tr.insertCell();if(i<0){drawCell(c,r,dmap,[KINDS[-1-i].id]);continue}
+   const val=eff(r,i);if(at.has(i)){drawCell(c,r,dmap,at.get(i),val);continue}
+   c.textContent=val
    if(i===1){c.textContent=val.replace(/年(?=\d)/g,'年\u200b');c.style.wordBreak='keep-all'}   // 「月」だけ次の行に落とさない
    if(i===4)c.className='t pn';else if(nm[i].id==='工程')c.className='t';else if(i>4&&isNum2(val))c.className='n'
    if(i===7){c.textContent=clean(val)?val:'空欄';c.className=cls(stOf(r))}
-   if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j,drawsOf(r))};c.append(m)})}
+   if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j,drawsOf(r,undefined,['']))};c.append(m)})}
   }
  }
 }
@@ -671,9 +681,9 @@ function confirmEdit(k,ch,msg=''){
  const dup=data.rows.some(x=>x!==r&&x.k===t.k);if(dup)lines.push(['✖ 同じ車型・客先・品番/品名の明細がすでにあります（登録できません）。','bad'])
  for(const [i,v] of Object.entries(ch)){const d=document.createElement('div');d.className='chg';for(const [c,x] of [['n',colName(+i)],['o','前　'+one(eff(r,+i))],['w','後　'+one(v)]]){const s=document.createElement('span');s.className=c;s.textContent=x;d.append(s)}lines.push(d)}
  const auto=t.v.map((v,i)=>i).filter(i=>!(i in ch)&&t.v[i]!==r.v[i]);if(auto.length)lines.push(['🔢 自動で計算し直します：'+auto.map(i=>colName(i)+' '+one(r.v[i])+'→'+one(t.v[i])).join('、'),''])
- if(p.hit.length)lines.push(['📐 図面 '+p.hit.length+' 件（'+p.hit.map(d=>d.n).join('、')+'）も、新しい品番に付け替えます。',''])
- if(p.left.length)lines.push(['📐 図面 '+p.left.map(d=>d.n).join('、')+' は、同じ品番を使うほかの明細に残ります。',''])
- if(p.got.length)lines.push(['📐 新しい品番の図面 '+p.got.map(d=>d.n).join('、')+' がこの明細に付きます。合っているか確認してください。','bad'])
+ if(p.hit.length)lines.push(['📐 図面・書類 '+p.hit.length+' 件（'+p.hit.map(d=>d.n).join('、')+'）も、新しい品番に付け替えます。',''])
+ if(p.left.length)lines.push(['📐 図面・書類 '+p.left.map(d=>d.n).join('、')+' は、同じ品番を使うほかの明細に残ります。',''])
+ if(p.got.length)lines.push(['📐 新しい品番の図面・書類 '+p.got.map(d=>d.n).join('、')+' がこの明細に付きます。合っているか確認してください。','bad'])
  if(!drawOn&&4 in ch)lines.push(['⚠ 今は図面を読み込めていないため、図面の付け替えはできません。','bad'])
  lines.push(['次にExcelを取り込んでも、手で直した値が残ります。',''])
  const back=document.createElement('button');back.textContent='入力に戻る';back.onclick=()=>editRow(k,ch);lines.push(back)
@@ -699,7 +709,7 @@ $('cancel').onclick=()=>$('modal').close()
 function detail(r){
  const kv=document.createElement('div');kv.className='kv'
  for(let i=0;i<NC();i++){if(i===6||!eff(r,i))continue;const a=document.createElement('span');a.textContent=colName(i);const b=document.createElement('span');b.textContent=eff(r,i);kv.append(a,b)}
- const th=document.createElement('div');th.className='thumbs';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.onclick=()=>zoomOpen(r.pics,j,drawsOf(r));th.append(m)})
+ const th=document.createElement('div');th.className='thumbs';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.onclick=()=>zoomOpen(r.pics,j,drawsOf(r,undefined,['']));th.append(m)})
  const dr=drawBox(r),ed=document.createElement('button');ed.className='go';ed.textContent='✎ この明細を直す（品番・品名・単価など）';ed.style.width='100%';ed.style.minHeight='3em';ed.hidden=offline;ed.onclick=()=>editRow(r.k)
  const fl=fixLine(r)
  modal('明細　'+(cuOf(r))+' / '+(r.v[4]||''),[ed,kv,...(fl?[[fl,'']]:[]),th,dr,['明細を削除する場合は更新の合言葉を入力して「明細を削除」を押します（履歴から戻せます）。','']],{action:'delete',k:r.k,base:ver},'明細を削除')
@@ -733,12 +743,12 @@ $('remember').onchange=()=>{cfg.remember=$('remember').checked;if(cfg.url!==unde
 /* ---------- Excelの追加・上書き / ダウンロード ---------- */
 $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl)take(fl)}
-function take(file){run(async()=>{if(!connected)throw 'noconn';note('Excelを確認しています…');review(await parseExcel(file));note('内容を確認しました。ボタンを押すまでデータは変わりません。')})}
+function take(file){if(kindByName(file.name))return takeDraws([file]);run(async()=>{if(!connected)throw 'noconn';note('Excelを確認しています…');review(await parseExcel(file));note('内容を確認しました。ボタンを押すまでデータは変わりません。')})}
 let dragN=0
 addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragN++;$('over').hidden=false;$('import').classList.add('on');$('importD').classList.add('on')}})
 addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('over').hidden=true;$('import').classList.remove('on');$('importD').classList.remove('on')}})
 addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()})
-addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();dragN=0;$('over').hidden=true;$('import').classList.remove('on');$('importD').classList.remove('on');const fl=[...e.dataTransfer.files],xs=fl.filter(x=>/\.xls[xm]?$/i.test(x.name));if(xs.length){if(fl.length!==1)return note('Excelは1件ずつ、図面とは別にドロップしてください。',true);return take(fl[0])}if(fl.length)takeDraws(fl)})
+addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();dragN=0;$('over').hidden=true;$('import').classList.remove('on');$('importD').classList.remove('on');const fl=[...e.dataTransfer.files],xs=fl.filter(x=>isXl(x.name)&&!kindByName(x.name));if(xs.length&&!e.target.closest?.('#importD')){if(fl.length!==1)return note('受注のExcelは1件ずつ、図面・書類とは別にドロップしてください。書類のExcelは、青い枠へ落とすか、ファイル名に「見積」「生産準備計画書」などを入れてください。',true);return take(fl[0])}if(fl.length)takeDraws(fl)})
 
 function zip(files){
  const e=new TextEncoder(),parts=[],dirs=[];let offset=0,size=0
@@ -859,71 +869,155 @@ function matchKeys(name,keys){
  return no.length?{err:'左右共通の図面のうち '+no.join('、')+' が一覧にありません（片方だけなら、ファイル名をその品番だけにする）'}:{ks:[...new Set(ks)]}
 }
 const keysOf=d=>d.ps||[d.p] // ps＝左右共通など、2つ以上の品番に付く図面
+/* ---------- 書類の種類 ----------
+   図面と同じ索引・同じ暗号で保管し、c に種類を持つ（無し＝図面）。種類はファイル名で、出す列はExcelの見出しの名前で見分ける。
+   Excelに列が無ければ図面の右に列を足す。部品検査法の列が無いときは、治具資料の列にまとめる（kindCols）。種類を増やすときは、ここへ1行足す */
+const KINDS=[
+ {id:'',name:'図面'},
+ {id:'insp',name:'部品検査法',file:/検査(?:法|方法|基準)/,cols:[/^部品検査(?:法|方法)$/,/検査(?:法|方法|基準)/]},
+ {id:'jig',name:'治具資料',file:/生産指示書|治具資料|冶具資料/,cols:[/^[治冶]具資料$/,/[治冶]具資料/,/生産指示書/]},
+ {id:'est',name:'見積',file:/見積/,cols:[/^御?見積(?:も?り)?書?$/,/^(?!.*(?:金額|単価|日|額|番号|NO)).*見積/]},
+ {id:'plan',name:'生産準備計画書',file:/生産準備|生準/,cols:[/^生産準備計画書?$/,/生産準備|生準/]}]
+const kindName=c=>KINDS.find(k=>k.id===(c||''))?.name||'書類'
+const kindByName=n=>{const s=clean(n);return /新規受注/.test(s)?'':KINDS.find(k=>k.file?.test(s))?.id||''}
+const isXl=n=>/\.xls[xm]?$/i.test(n),XLT='application/vnd.ms-excel' // Excelの書類は中身を変えずに預かり、開くときに端末へ渡す
+function kindCols(){ // 種類→列（無ければ -1）
+ const nm=names(data.head,NC()),m=new Map();for(const k of KINDS)if(k.cols){let i=-1;for(const re of k.cols){i=nm.findIndex((x,j)=>j>7&&re.test(x.id));if(i>=0)break}m.set(k.id,i)}
+ if(m.get('insp')<0)m.set('insp',m.get('jig'));return m
+}
+/* 書類のファイル名は、途中に品番が入る（例 御見積123456-67890、_塗装生産指示書_車型_12345-67890-A_12355-67890-A）。
+   123456-67890 は 12345/6-67890 の「/」が抜けた形。末尾の -A・-C などは、一覧に同じものが無いときだけ外して探し、確認画面で知らせる */
+const dash=s=>String(s).normalize('NFKC').toUpperCase().replace(/[\u2010-\u2015\u2212]/g,'-')
+function lrExpand(w){const m=w.match(/^([0-9A-Z]*\d)((?:[_\/]\d+|\(\d+\))+)-(.+)$/);if(!m)return [w];const alts=m[2].match(/\d+/g);if(alts.some(a=>a.length>=m[1].length))return [w];return [...new Set([m[1],...alts.map(a=>m[1].slice(0,-a.length)+a)])].map(x=>x+'-'+m[3])}
+const noSuf=w=>/-.*-[A-Z][0-9A-Z]?$/.test(w)?w.replace(/-[A-Z][0-9A-Z]?$/,''):w
+function aliasKeys(){
+ const full=new Map(),base=new Map(),put=(m,a,k)=>{a=strip(a);if(!m.has(a))m.set(a,new Set());m.get(a).add(k)}
+ for(const r of data.rows){const ks=new Set(partKeys(r));for(const l of dash(r.v[4]||'').split(/\r?\n/)){const w=l.trim().split(/\s+/)[0],k=strip(w);if(ks.has(k))for(const x of [w,...lrExpand(w)]){put(full,x,k);put(base,noSuf(x),k)}}}
+ return {full,base}
+}
+function matchDoc(name){ // → {ks,notes} か {err}
+ const s=dash(name.replace(/\.[^.]+$/,'')),{full,base}=aliasKeys(),ks=new Set(),notes=[],miss=[];let many=''
+ const one=w=>{
+  const f=full.get(strip(w));if(f){f.forEach(k=>ks.add(k));return true}
+  const b=base.get(strip(noSuf(w)));if(!b)return false
+  if(b.size>1){many=w;return true}
+  b.forEach(k=>ks.add(k));notes.push(['末尾の記号（-A など）だけ違う品番に付けます：'+w,'']);return true
+ }
+ for(const w of s.match(/[0-9A-Z]+(?:[_\/]\d{1,2}(?=(?:[_\/]\d{1,2})*-)|\(\d{1,2}\)(?=[-(]))*(?:-[0-9A-Z]+)+|[0-9A-Z]{8,}/g)||[]){
+  if(one(w))continue
+  let xs=lrExpand(w);const m=w.match(/^(\d{5})(\d)-(.+)$/);if(xs.length<2&&m)xs=[m[1]+'-'+m[3],m[1].slice(0,-1)+m[2]+'-'+m[3]]
+  const no=xs.length>1?xs.filter(x=>!one(x)):[w]
+  if(/\d{4}.*-|-.*\d{4}/.test(w)&&!/^(?:20)?\d\d-\d{1,2}-\d{1,2}$/.test(w))miss.push(...no)
+ }
+ if(many)return {err:many+' に当たる品番が一覧に2つ以上あります'}
+ if(!ks.size){const p=matchName(KINDS.reduce((a,k)=>k.file?a.replace(k.file,' '):a,s).replace(/^[_\s御書]+/,'')+'.x',new Set(data.rows.flatMap(partKeys)));if(p)ks.add(p)}
+ if(!ks.size)return {err:miss.length?miss.join('、')+' が一覧にありません':'ファイル名から品番を読み取れません'}
+ if(miss.length)notes.push(['⚠ '+miss.join('、')+' は一覧に無いので、そちらには付きません','bad'])
+ return {ks:[...ks],notes}
+}
+/* 中身に書いてある品番（12345-67890、12345/6-67890 の形）。ファイル名と中身の食いちがいを見つけるため */
+function partsIn(t){const out=new Set();for(const m of dash(t).replace(/\s/g,'').matchAll(/(?<![0-9A-Z_])(\d{5}(?:\/\d{1,2})?)-(\d{5})(?!\d)/g))lrExpand(m[1]+'-'+m[2]).forEach(x=>out.add(x));return [...out]}
+async function xlText(b){ // Excel（xlsx・xlsm）の全シートの文字。1行ずつつなげる
+ const z=openZip(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),x=async p=>new DOMParser().parseFromString(z.dec.decode(await z.bytes(p)),'application/xml'),q=(e,t)=>[...e.getElementsByTagNameNS('*',t)],str=e=>q(e,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')
+ if(!z.entries.has('xl/workbook.xml'))throw 'xlsx'
+ const ss=z.entries.has('xl/sharedStrings.xml')?q(await x('xl/sharedStrings.xml'),'si').map(str):[],out=[]
+ for(const p of z.entries.keys())if(/^xl\/worksheets\/[^/]+\.xml$/.test(p))for(const r of q(await x(p),'row'))out.push(q(r,'c').map(c=>{const v=q(c,'v')[0]?.textContent||'',t=c.getAttribute('t');return t==='s'?ss[+v]||'':t==='inlineStr'?str(c):v}).join(''))
+ return out.join('\n')
+}
 function drawMap(){const m=new Map();for(const d of draws)for(const k of keysOf(d)){if(!m.has(k))m.set(k,[]);m.get(k).push(d)}return m}
-function drawsOf(r,m=drawMap()){return [...new Set(partKeys(r).flatMap(k=>m.get(k)||[]))].sort((a,b)=>a.at<b.at?1:-1)}
+function drawsOf(r,m=drawMap(),kinds=null){return [...new Set(partKeys(r).flatMap(k=>m.get(k)||[]))].filter(d=>!kinds||kinds.includes(d.c||'')).sort((a,b)=>a.at<b.at?1:-1)}
 const jday=t=>new Date(t).toLocaleDateString('ja-JP')
-function drawCell(c,r,m){
- c.className='dw';if(!drawOn){c.textContent='—';c.title=offline?'図面は通信できるときだけ開けます':errors[drawErr]||'図面を読み込めていません';return}
- const ds=drawsOf(r,m);if(!ds.length){c.textContent='未登録';return}
+function drawCell(c,r,m,kinds,text=''){ // text＝Excelのその欄の文字（あれば残す）
+ const has=clean(text)
+ c.className='dw';if(!drawOn){c.textContent=has?text:'—';c.title=offline?'図面・書類は通信できるときだけ開けます':errors[drawErr]||'図面・書類を読み込めていません';return}
+ const ds=drawsOf(r,m,kinds);if(!ds.length){c.textContent=has?text:'未登録';return}
+ if(has){const t=document.createElement('div');t.textContent=text;c.append(t)}
  const b=document.createElement('button');b.textContent=ds.length>1?'開く\n（'+ds.length+'件）':'開く';b.style.whiteSpace='pre-line';b.onclick=e=>{e.stopPropagation();drawOpen(ds,0)};c.append(b)
 }
 function drawRow(d,extra=''){
- const x=document.createElement('div');x.className='dl';const s=document.createElement('span');s.textContent='📐 '+d.n+'（'+jday(d.at)+'登録）'+extra
+ const x=document.createElement('div');x.className='dl';const s=document.createElement('span');s.textContent=(d.c?'📄':'📐')+'【'+kindName(d.c)+'】'+d.n+'（'+jday(d.at)+'登録）'+extra
  const o=document.createElement('button');o.textContent='開く';o.onclick=()=>drawOpen([d],0)
- const k=document.createElement('button');k.textContent='図面を削除';k.className='bad';k.onclick=()=>modal('図面の削除',[...(d.ps?[['⚠ 左右共通の図面です。'+d.ps.length+'つの品番すべてから消えます。','bad']]:[]),['「'+d.n+'」を削除します。図面は受注の履歴からは戻せません（必要なら、もう一度登録します）。','']],{action:'ddel',id:d.id},'図面を削除')
+ const k=document.createElement('button');k.textContent='削除';k.className='bad';k.onclick=()=>modal(kindName(d.c)+'の削除',[...(d.ps?[['⚠ 複数の品番に共通です。'+d.ps.length+'つの品番すべてから消えます。','bad']]:[]),['「'+d.n+'」を削除します。図面・書類は受注の履歴からは戻せません（必要なら、もう一度登録します）。','']],{action:'ddel',id:d.id},'削除する')
  x.append(s,o,k);return x
 }
 function drawBox(r){
  const box=document.createElement('div');if(!drawOn)return box
  drawsOf(r).forEach(d=>box.append(drawRow(d)))
- const key=partKeys(r)[0];if(key){const b=document.createElement('button');b.textContent='この明細に図面を付ける（ファイル名は何でも可）';b.onclick=()=>{drawTask={key};$('fileD').click()};box.append(b)}
+ const key=partKeys(r)[0];if(key){const p=document.createElement('p');p.textContent='この明細に付ける（ファイル名は何でも可）';const w=document.createElement('div');w.className='row';const kc=kindCols();for(const k of KINDS){if(k.id==='insp'&&kc.get('insp')===kc.get('jig'))continue;const b=document.createElement('button');b.textContent='＋ '+k.name;b.style.minHeight='3em';b.onclick=()=>{drawTask={key,c:k.id};$('fileD').click()};w.append(b)}box.append(p,w)}
  return box
 }
+const kindIx=d=>KINDS.findIndex(k=>k.id===(d.c||''))
 $('drawlist').onclick=()=>{
- const have=new Map(data.rows.flatMap(r=>partKeys(r).map(k=>[k,String(r.v[4]).trim().split(/\r?\n/)[0]]))),lost=draws.filter(d=>!keysOf(d).some(k=>have.has(k))),rest=draws.filter(d=>keysOf(d).some(k=>have.has(k))).sort((a,b)=>a.n<b.n?-1:1)
- modal('図面一覧　／　'+draws.length+' 件',[...(draws.length?[]:[['まだ図面はありません。','']]),...(lost.length?[['⚠ 一覧に明細が無い図面 '+lost.length+' 件（不要なら削除してください）','bad']]:[]),...lost.map(d=>drawRow(d,'　⚠明細なし')),...rest.map(d=>drawRow(d,strip(d.n.replace(/\.[^.]+$/,''))===d.p?'':'　→　'+keysOf(d).map(k=>have.get(k)).filter(Boolean).join('、')))])
+ const have=new Map(data.rows.flatMap(r=>partKeys(r).map(k=>[k,String(r.v[4]).trim().split(/\r?\n/)[0]]))),lost=draws.filter(d=>!keysOf(d).some(k=>have.has(k))),rest=draws.filter(d=>keysOf(d).some(k=>have.has(k))).sort((a,b)=>kindIx(a)-kindIx(b)||(a.n<b.n?-1:1))
+ modal('図面・書類一覧　／　'+draws.length+' 件',[...(draws.length?[]:[['まだ図面・書類はありません。','']]),...(lost.length?[['⚠ 一覧に明細が無い図面・書類 '+lost.length+' 件（不要なら削除してください）','bad']]:[]),...lost.map(d=>drawRow(d,'　⚠明細なし')),...rest.map(d=>drawRow(d,strip(d.n.replace(/\.[^.]+$/,''))===d.p?'':'　→　'+keysOf(d).map(k=>have.get(k)).filter(Boolean).join('、')))])
 }
 
 /* 登録前の確認 */
 $('importD').onclick=()=>{drawTask=null;$('fileD').click()}
 $('fileD').oncancel=()=>{drawTask=null}
-$('fileD').onchange=e=>{const fl=[...e.target.files],t=drawTask;drawTask=null;e.target.value='';if(fl.length)takeDraws(fl,t?.key)}
+$('fileD').onchange=e=>{const fl=[...e.target.files],t=drawTask;drawTask=null;e.target.value='';if(fl.length)takeDraws(fl,t?.key,t?.c)}
 function kindOf(b){
  if(b[0]===0xff&&b[1]===0xd8)return 'image/jpeg'
  if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)return 'image/png'
  return new TextDecoder('latin1').decode(b.subarray(0,1024)).includes('%PDF-')?'application/pdf':''
 }
-function takeDraws(files,forced=''){run(async()=>{
+function takeDraws(files,forced='',fc=''){run(async()=>{
  if(!connected)throw 'noconn'
- if(!doc)return note('図面の前に、受注のExcelを登録してください。',true)
+ if(!doc)return note('図面・書類の前に、受注のExcelを登録してください。',true)
  if(!drawOn)throw offline?'network':drawErr||'version'
- const keys=new Set(data.rows.flatMap(partKeys)),list=[],errs=[],names=new Set();let n=0
+ const keys=new Set(data.rows.flatMap(partKeys)),list=[],errs=[];let n=0
  for(const file of files){
-  note('図面を確認しています… '+(++n)+'/'+files.length)
-  if(!/\.(pdf|jpe?g|png)$/i.test(file.name)){errs.push(file.name+'　PDF・JPG・PNGではありません（TIFF・CADはPDFに変換、フォルダーは中のファイルを選ぶ）');continue}
+  note('図面・書類を確認しています… '+(++n)+'/'+files.length)
+  const xl=isXl(file.name);if(!xl&&!/\.(pdf|jpe?g|png)$/i.test(file.name)){errs.push(file.name+'　PDF・JPG・PNG・Excelではありません（TIFF・CADはPDFに変換、フォルダーは中のファイルを選ぶ）');continue}
   if(file.size>DMAX){errs.push(file.name+'　30MBを超えています');continue}
-  const mk=matchKeys(file.name,keys),ks=forced&&!mk.ks?.includes(forced)?[forced]:mk.ks;if(!ks){errs.push(file.name+'　'+mk.err);continue}
-  const p=ks[0],ps=ks.length>1?ks:undefined
-  const nk=p+'|'+file.name.normalize('NFKC').toUpperCase();if(names.has(nk)){errs.push(file.name+'　同じ名前が2つあります');continue}
   let b;try{b=new Uint8Array(await file.arrayBuffer())}catch{errs.push(file.name+'　読み込めません');continue}
-  const t=kindOf(b);if(!t){errs.push(file.name+'　中身がPDF・JPG・PNGではありません');continue}
-  try{const v=await viewOf(b,t);v.close()}catch(e){if(e==='pdfjs')throw e;errs.push(file.name+(e?.name==='PasswordException'?'　パスワード付きのPDFです（外してから登録）':'　壊れていて開けません'));continue}
-  names.add(nk);list.push({file,n:file.name,p,ps,t,s:b.length,h:await sha(b)})
+  let c=forced&&(fc||!xl)?fc:kindByName(file.name),t=xl?XLT:kindOf(b),text=''
+  if(!t){errs.push(file.name+'　中身がPDF・JPG・PNGではありません');continue}
+  if(xl){
+   const ole=b[0]===0xd0&&b[1]===0xcf,old=/\.xls$/i.test(file.name)
+   if(ole&&!old){errs.push(file.name+'　パスワード付きのExcelです（外してから登録）');continue}
+   if(!ole)try{text=await xlText(b)}catch{errs.push(file.name+'　壊れていて開けません');continue}
+  }else try{const v=await viewOf(b,t);try{if(c&&v.text)text=await v.text().catch(()=>'')}finally{v.close()}}catch(e){if(e==='pdfjs')throw e;errs.push(file.name+(e?.name==='PasswordException'?'　パスワード付きのPDFです（外してから登録）':'　壊れていて開けません'));continue}
+  const mk=c?matchDoc(file.name):matchKeys(file.name,keys),ks=forced&&!mk.ks?.includes(forced)?[forced]:mk.ks,x={file,n:file.name,c:c||undefined,t,s:b.length,h:await sha(b),inside:partsIn(text),notes:ks===mk.ks&&mk.notes||[]}
+  if(xl&&!c)x.why='書類の種類が分かりません（受注の一覧は、緑の枠へ落とします）'
+  else if(!ks)x.why=mk.err
+  if(ks)setKeys(x,ks)
+  list.push(x)
  }
- reviewDraws(list,errs);note('図面を確認しました。ボタンを押すまでデータは変わりません。')
+ reviewDraws(list,errs);note('図面・書類を確認しました。ボタンを押すまでデータは変わりません。')
 })}
+function setKeys(x,ks){x.p=ks[0];x.ps=ks.length>1?ks:undefined}
+const nameKey=x=>x.p+'|'+(x.c||'')+'|'+x.n.normalize('NFKC').toUpperCase()
 const sameKeys=(a,b)=>keysOf(a).join()===keysOf(b).join()
-const sameDraw=x=>draws.find(d=>d.p===x.p&&d.n.normalize('NFKC').toUpperCase()===x.n.normalize('NFKC').toUpperCase())
+const sameDraw=x=>draws.find(d=>nameKey(d)===nameKey(x))
+/* 種類か品番が決まらないものは、赤い枠で止めて、その場で選んでもらう（選ばなければ登録しない） */
+function pickBox(x,again){
+ const d=document.createElement('div'),b=document.createElement('b'),mk=(first,opts,val,on)=>{const s=document.createElement('select');s.add(new Option(first,'-'));for(const [v,t] of opts)s.add(new Option(t,v));s.value=val;s.onchange=()=>{on(s.value);again()};return s}
+ const ok=ready(x);d.className='pick'+(ok?' ok':'');b.textContent=(ok?'✔ ':'✖ ')+x.n+'　'+(ok?'選んだ明細に付けます':x.why+'。下で選ぶと登録できます');d.append(b)
+ const xl=x.t===XLT,ks=KINDS.filter(k=>k.id||!xl)
+ d.append(mk('種類を選ぶ',ks.map(k=>[k.id,k.name]),xl&&!x.c?'-':x.c||'',v=>{x.c=v==='-'?undefined:v||undefined}))
+ const seen=new Map();for(const r of data.rows){const k=partKeys(r)[0];if(k&&!seen.has(k))seen.set(k,one(r.v[4])+'（'+cuOf(r)+'）')}
+ d.append(mk('品番を選ぶ（付けないときは、このまま）',[...seen],x.ps?'-':x.p||'-',v=>{x.notes=[];if(v==='-')x.p=x.ps=undefined;else setKeys(x,[v])}));return d
+}
+const ready=x=>!!x.p&&!(x.t===XLT&&!x.c)
+function warnOf(x,all){ // 登録はできるが、まちがいかもしれないもの
+ const out=[...x.notes||[]],bad=t=>out.push(['⚠ '+t,'bad']),rows=data.rows.filter(r=>partKeys(r).some(k=>keysOf(x).includes(k))),mine=rows.flatMap(r=>partsIn(r.v[4]||''))
+ if(x.c&&x.inside?.length&&mine.length&&!x.inside.some(p=>mine.includes(p)))bad('中身に書いてある品番は '+x.inside.slice(0,4).join('、')+' です。付ける先の品番と違います。ファイルを確認してください')
+ const twin=[...all.filter(y=>y!==x),...draws].find(y=>y.h===x.h&&(y.c||'')===(x.c||'')&&!sameKeys(x,y));if(twin)bad('「'+twin.n+'」と中身が全く同じです。品番ちがいのファイルを取りちがえていないか確認してください')
+ return out
+}
 function reviewDraws(list,errs,msg=''){
- const add=[],rep=[],same=[];for(const x of list){const o=sameDraw(x);(o?o.h===x.h&&sameKeys(o,x)?same:rep:add).push(x)}
- const label=x=>{const rs=data.rows.filter(r=>partKeys(r).some(k=>keysOf(x).includes(k)));return (x.ps?'【左右共通】':'')+x.n+'　→　'+[...new Set(rs.map(r=>cuOf(r)+' / '+String(r.v[4]).replace(/\s*\n\s*/g,' ')))].join('、')}
- const lines=[];if(msg)lines.push([msg,'bad'])
- lines.push(['新規 '+add.length+' 件　差し替え '+rep.length+' 件　変更なし '+same.length+' 件　エラー '+errs.length+' 件','b'])
- errs.forEach(e=>lines.push(['✖ '+e+'（登録しません）','bad']))
- rep.forEach(x=>lines.push(['✎ 差し替え　'+label(x)+'（前の図面は削除します）','']))
- add.forEach(x=>{const o=draws.filter(d=>keysOf(d).some(k=>keysOf(x).includes(k)));lines.push(['＋ 新規　'+label(x),'']);if(o.length)lines.push(['⚠ この品番には '+o.map(d=>d.n).join('、')+' もあります。両方残ります（古い図面なら、図面一覧から削除）','bad'])})
- const todo=[...rep,...add]
- modal('図面の登録確認',lines,todo.length?{action:'draw',list:todo,errs}:null,todo.length?'図面を登録':'')
+ const add=[],rep=[],same=[],stop=[],names=new Set(),dup=[]
+ for(const x of list){if(!ready(x)){stop.push(x);continue}const k=nameKey(x);if(names.has(k)){dup.push(x.n+'　同じ名前が2つあります');continue}names.add(k);const o=sameDraw(x);(o?o.h===x.h&&sameKeys(o,x)?same:rep:add).push(x)}
+ const label=x=>{const rs=data.rows.filter(r=>partKeys(r).some(k=>keysOf(x).includes(k)));return '【'+kindName(x.c)+'】'+(x.ps?(x.c?'【共通】':'【左右共通】'):'')+x.n+'　→　'+[...new Set(rs.map(r=>cuOf(r)+' / '+one(r.v[4])))].join('、')}
+ const lines=[],todo=[...rep,...add],warn=x=>warnOf(x,todo).forEach(([t,c])=>lines.push(['　'+t,c])),again=()=>{const y=$('body').scrollTop;reviewDraws(list,errs,msg);$('body').scrollTop=y};if(msg)lines.push([msg,'bad'])
+ lines.push(['新規 '+add.length+' 件　差し替え '+rep.length+' 件　変更なし '+same.length+' 件　エラー '+(errs.length+dup.length+stop.length)+' 件','b'])
+ for(const e of [...errs,...dup])lines.push(['✖ '+e+'（登録しません）','bad'])
+ for(const x of list)if(x.why)lines.push(pickBox(x,again))
+ rep.forEach(x=>{lines.push(['✎ 差し替え　'+label(x)+'（前の'+kindName(x.c)+'は削除します）','']);warn(x)})
+ add.forEach(x=>{const o=draws.filter(d=>(d.c||'')===(x.c||'')&&keysOf(d).some(k=>keysOf(x).includes(k)));lines.push(['＋ 新規　'+label(x),'']);if(o.length)lines.push(['⚠ この品番には '+o.map(d=>d.n).join('、')+' もあります。両方残ります（古いものなら、図面・書類一覧から削除）','bad']);warn(x)})
+ const ok=todo.every(x=>!x.c)?'図面を登録':'図面・書類を登録'
+ modal('図面・書類の登録確認',lines,todo.length?{action:'draw',list:todo,all:list,errs}:null,todo.length?ok:'')
 }
 
 /* 暗号化して送る。5件ごとに確定するので、途中で切れても確定した分は残る（同じ図面をもう一度落とせば続きから） */
@@ -940,7 +1034,7 @@ async function saveDraws(op,wk){
  if(((await request('info')).dset||'')!==dsetRaw)throw 'conflict' // 他の人が保管先を変えていたら、古い保管先へ書かない
  if(op.action==='ddel'){
   const d=draws.find(x=>x.id===op.id);if(!d)throw 'missing'
-  note('図面を削除しています…');await putDraws([],draws.filter(x=>x!==d),[d],wk);$('modal').close();note('図面「'+d.n+'」を削除しました。');return
+  note('削除しています…');await putDraws([],draws.filter(x=>x!==d),[d],wk);$('modal').close();note(kindName(d.c)+'「'+d.n+'」を削除しました。');return
  }
  let buf=[],done=0
  const flush=async()=>{
@@ -953,13 +1047,13 @@ async function saveDraws(op,wk){
    const x=op.list[j],id=Array.from(rnd(9),b=>b.toString(16).padStart(2,'0')).join(''),iv=rnd(12)
    const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(id)},dkey,await x.file.arrayBuffer()))
    const s=b64(iv)+b64(c),parts=Math.ceil(s.length/PART)
-   for(let i=0;i<parts;i++){note('図面を送信中 '+(j+1)+'/'+op.list.length+'件目（'+(i+1)+'/'+parts+'）…');await dreq('part',{draw:true,up:id,i,data:s.slice(i*PART,(i+1)*PART)},wk)}
-   buf.push({id,parts,n:x.n,p:x.p,ps:x.ps,t:x.t,s:x.s,h:x.h,at:new Date().toISOString()})
+   for(let i=0;i<parts;i++){note('図面・書類を送信中 '+(j+1)+'/'+op.list.length+'件目（'+(i+1)+'/'+parts+'）…');await dreq('part',{draw:true,up:id,i,data:s.slice(i*PART,(i+1)*PART)},wk)}
+   buf.push({id,parts,n:x.n,c:x.c,p:x.p,ps:x.ps,t:x.t,s:x.s,h:x.h,at:new Date().toISOString()})
    if(buf.length>=5||buf.reduce((a,b)=>a+b.parts,0)>=15)await flush()
   }
   await flush()
- }catch(e){if(done&&e!=='conflict'){$('modal').close();const m=errors[e]||'';note('図面 '+done+'/'+op.list.length+' 件まで登録しました。残りは止まりました。同じ図面をもう一度落とすと続きから登録できます。［'+(typeof e==='string'?e:'処理エラー')+'］'+m,true);return}throw e}
- $('modal').close();note('図面 '+done+' 件を登録しました。')
+ }catch(e){if(done&&e!=='conflict'){$('modal').close();const m=errors[e]||'';note('図面・書類 '+done+'/'+op.list.length+' 件まで登録しました。残りは止まりました。同じファイルをもう一度落とすと続きから登録できます。［'+(typeof e==='string'?e:'処理エラー')+'］'+m,true);return}throw e}
+ $('modal').close();note('図面・書類 '+done+' 件を登録しました。')
 }
 
 /* 保管先の変更：①新しい保管先につながるか試す ②図面を暗号文のまま写す ③全部写ってから切り替える。途中で止まっても今の保管先のまま */
@@ -977,7 +1071,7 @@ async function moveStore(to,wk){
  note('新しい保管先につながるか試しています…')
  const r=await dreq('dget',{},pass,to);let base=r.dver,there
  try{there=r.index?(await open(JSON.parse(r.index),dkey)).draws:[]}catch{throw 'drawother'}
- const same=(a,b)=>a.p===b.p&&a.n===b.n,ids=new Set(there.map(x=>x.id)),src=draws.slice(),todo=src.filter(d=>!ids.has(d.id))
+ const same=(a,b)=>a.p===b.p&&a.n===b.n&&(a.c||'')===(b.c||''),ids=new Set(there.map(x=>x.id)),src=draws.slice(),todo=src.filter(d=>!ids.has(d.id))
  let have=there,buf=[]
  const flush=async()=>{const next=[...have.filter(x=>!buf.some(b=>same(b,x))),...buf],del=have.filter(x=>!next.includes(x));base=(await dputTo(to,base,buf,next,del,wk)).dver;have=next;buf=[]}
  for(let j=0;j<todo.length;j++){
@@ -1009,27 +1103,32 @@ async function viewOf(bytes,type){ // → {pages:[{w,h,draw(canvas,scale)}],clos
  try{
   const pdf=await task.promise,pages=[]
   for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),v=p.getViewport({scale:1});pages.push({w:v.width,h:v.height,draw:(c,sc)=>p.render({canvasContext:c.getContext('2d'),viewport:p.getViewport({scale:sc})}).promise})}
-  return {pages,close:()=>task.destroy()}
+  return {pages,close:()=>task.destroy(),text:async()=>{let s='';for(let i=1;i<=Math.min(5,pdf.numPages);i++)s+=(await (await pdf.getPage(i)).getTextContent()).items.map(x=>x.str).join('\n')+'\n';return s}}
  }catch(e){task.destroy();throw e}
 }
 async function drawBytes(d){
  if(dcache.has(d.id))return dcache.get(d.id)
- let s='';for(let i=0;i<d.parts;i++){$('dmsg').textContent='図面を受信中 '+(i+1)+'/'+d.parts+' …';s+=(await dreq('dchunk',{id:d.id,i})).data}
+ let s='';for(let i=0;i<d.parts;i++){$('dmsg').textContent='受信中 '+(i+1)+'/'+d.parts+' …';s+=(await dreq('dchunk',{id:d.id,i})).data}
  let b;try{b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(s.slice(0,16)),additionalData:aad(d.id)},dkey,unb64(s.slice(16))))}catch{throw 'decrypt'}
  if(dkey){dcache.set(d.id,b);if(dcache.size>3)dcache.delete(dcache.keys().next().value)}
  return b
 }
-function freeDraw(){dtok++;if(dnow){dnow.close();dnow=null}$('darea').querySelectorAll('canvas').forEach(c=>c.width=c.height=0);$('darea').replaceChildren()}
+let xurl='';function freeDraw(){dtok++;if(xurl){const u=xurl;xurl='';setTimeout(()=>URL.revokeObjectURL(u),60000)}if(dnow){dnow.close();dnow=null}$('darea').querySelectorAll('canvas').forEach(c=>c.width=c.height=0);$('darea').replaceChildren()}
 function closeDraw(){freeDraw();if($('dview').open)$('dview').close()}
 async function drawOpen(list,i){
  freeDraw();const tok=dtok,d=list[i];dzoom=1
- $('dcap').textContent=d.n+'（'+jday(d.at)+'登録）';$('dmsg').className='';$('dmsg').textContent='図面を受信中 …'
+ $('dminus').hidden=$('dplus').hidden=d.t===XLT;$('dcap').textContent=kindName(d.c)+'　'+d.n+'（'+jday(d.at)+'登録）';$('dmsg').className='';$('dmsg').textContent='受信中 …'
  $('dtabs').replaceChildren(...(list.length>1?list.map((x,j)=>{const b=document.createElement('button');b.textContent=(j+1)+(j?'':'（新しい）');b.title=x.n;b.className=j===i?'on':'';b.onclick=()=>drawOpen(list,j);return b}):[]))
  if(!$('dview').open)$('dview').showModal()
  try{
-  const v=await viewOf(await drawBytes(d),d.t);if(tok!==dtok){v.close();return}
+  const bin=await drawBytes(d);if(tok!==dtok)return
+  if(d.t===XLT){ // Excelは画面で描けないので、元のファイルのまま端末へ渡す
+   xurl=URL.createObjectURL(new Blob([bin],{type:/\.xls$/i.test(d.n)?XLT:/\.xlsm$/i.test(d.n)?'application/vnd.ms-excel.sheet.macroEnabled.12':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
+   const x=document.createElement('div'),a=document.createElement('a'),p=document.createElement('p');x.className='xl';a.href=xurl;a.download=d.n;a.textContent='Excelで開く（この端末に保存）';p.textContent='保存したファイルは暗号化されていません。\n見終わったら、端末から削除してください。';p.style.whiteSpace='pre-line';x.append(a,p);$('darea').replaceChildren(x);$('dmsg').textContent='';return
+  }
+  const v=await viewOf(bin,d.t);if(tok!==dtok){v.close();return}
   dnow=v;await paint()
- }catch(e){if(tok!==dtok)return;console.error(e);$('dmsg').className='bad';$('dmsg').textContent=e==='missing'?'図面の本体が見つかりません。登録し直してください。':errors[e]||'図面を表示できませんでした。閉じてもう一度開いてください。'}
+ }catch(e){if(tok!==dtok)return;console.error(e);$('dmsg').className='bad';$('dmsg').textContent=e==='missing'?'本体が見つかりません。登録し直してください。':errors[e]||'表示できませんでした。閉じてもう一度開いてください。'}
 }
 let painting=0
 async function paint(){
@@ -1047,7 +1146,7 @@ async function paint(){
  $('dmsg').textContent=v.pages.length>1?'全 '+v.pages.length+' ページ（下へ動かすと続き）':''
 }
 const zoomBy=k=>{dzoom=Math.max(1,Math.min(8,dzoom*k));paint().catch(e=>{console.error(e);$('dmsg').textContent='表示できませんでした。閉じてもう一度開いてください。'})}
-$('dplus').onclick=()=>zoomBy(1.5);$('dminus').onclick=()=>zoomBy(1/1.5);$('dclose').onclick=closeDraw;$('dview').onclose=freeDraw
+$('dplus').onclick=()=>zoomBy(1.5);$('dminus').onclick=()=>zoomBy(1/1.5);$('dclose').onclick=closeDraw;$('dview').onclose=()=>{if(!$('dview').open)freeDraw()}
 errors.drawnet='図面の保管先（社内サーバー）につながりません。社内のネットワークで開いているか、サーバーが動いているか確認してください。'
 errors.drawkey='社内サーバーの合言葉が、この画面の合言葉と一致しません。サーバーの設定を確認してください。'
 errors.drawsetup='社内サーバーの設定（フォルダーと合言葉）が済んでいません。'
