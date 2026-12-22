@@ -47,6 +47,8 @@ td.dw{padding:3px;word-break:keep-all}td.dw button{width:100%;min-height:3em;pad
 .dl{display:grid;grid-template-columns:1fr auto auto;gap:.4em;align-items:center;margin:.4em 0;overflow-wrap:anywhere}
 .ed{display:grid;grid-template-columns:minmax(5em,9em) 1fr;gap:.4em .6em;align-items:center;margin:.4em 0}.ed input,.ed textarea,.ed select{width:100%;min-height:2.6em}textarea{font:inherit;color:inherit;border:1px solid #bbcbd3;border-radius:8px;padding:.35em .7em;resize:vertical}
 .chg{display:grid;gap:.1em;border:1px solid #d3dee4;border-radius:8px;padding:.4em .7em;margin:.4em 0;overflow-wrap:anywhere}.chg .n{font-weight:bold}.chg .w{background:#e6f6ee;font-weight:bold}
+#prog.bad{color:#fff;background:#ab331c;border-radius:8px;padding:.4em .7em}
+#toast{position:fixed;left:3%;right:3%;bottom:1em;z-index:15;padding:.7em 1em;border-radius:10px;background:#00584d;color:#fff;font-weight:bold;font-size:1.1rem;text-align:left;box-shadow:0 3px 14px #0006}#toast.bad{background:#ab331c;color:#fff}
 label.c{display:flex;gap:.4em;align-items:center}
 input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;padding:0}
 </style></head><body>
@@ -91,11 +93,12 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <dialog id="zoom"><div class="row"><button id="prev">◀</button><button id="next">▶</button><b id="cap"></b><button id="zdraw" class="go">図面を開く</button><button id="zclose" style="margin-left:auto">閉じる</button></div><img id="big" alt="形状"></dialog>
 <dialog id="dview"><div class="row"><b id="dcap"></b><span id="dtabs" class="row"></span><button id="dminus" aria-label="小さく" style="margin-left:auto">－</button><button id="dplus" aria-label="大きく">＋</button><button id="dclose">閉じる</button></div><p id="dmsg" role="status"></p><div id="darea"></div></dialog>
 <input id="file" type="file" accept=".xlsx" hidden><input id="fileD" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple hidden>
+<button id="toast" hidden></button>
 <div id="over" class="drop" hidden>ここにドロップ（Excel＝追加・上書き ／ PDF・JPG・PNG＝図面の登録）</div>
 
 <script>
 'use strict'
-const VER='ver2026-12-22i'
+const VER='ver2026-12-22j'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
@@ -121,7 +124,14 @@ let cfg=load('cfg',{}),pass=cfg.remember?(cfg.key||''):''
 let ver=0,doc=null,data=emptyData(),connected=false,offline=false,pending=null,working=false,idle=Date.now()
 function emptyData(){return {v:1,head:{},rows:[],pics:{},saved:''}}
 const f={q:'',st:'',cu:'',ca:''}
-function note(t,bad=false){$('prog').textContent=working&&$('modal').open?t:'';$('note').textContent=t;$('note').className=bad?'bad':''}
+let noteN=0,toastT=0
+/* 一覧の下のほうを見ていて上のメッセージが見えないとき、結果を画面の下に出す（失敗は押すまで消えない） */
+function toast(){
+ clearTimeout(toastT);const r=$('note').getBoundingClientRect();if((r.bottom>0&&r.top<innerHeight)||document.querySelector('dialog[open]')||!$('note').textContent){$('toast').hidden=true;return}
+ $('toast').textContent=$('note').textContent+'　（押すと消えます）';$('toast').className=$('note').className;$('toast').hidden=false
+ if(!$('note').className)toastT=setTimeout(()=>$('toast').hidden=true,8000)
+}
+function note(t,bad=false){$('prog').textContent=working&&$('modal').open?t:'';$('prog').className=bad?'bad':'';noteN++;$('note').textContent=t;$('note').className=bad?'bad':''}
 const errors={key:'合言葉が違います。',limit:'5分後に再試行してください。',setup:'管理者の初期設定が必要です（スクリプト プロパティ）。',input:'データ形式を確認してください。',missing:'対象の版が見つかりません。',busy:'他の処理が進行中です。再試行してください。',server:'GASの実行権限とドライブ設定を確認してください。',folder:'保存フォルダを非公開にしてください。',network:'接続できません。「GASで開く」をお試しください。',conflict:'他の人が先に更新しました。最新を取り直しました。',folderId:'保存先を開けません。FOLDER_ID と実行者のアクセス権を確認してください。',sharing:'保存フォルダの共有設定を確認できませんでした。',create:'ドライブに保存できません。書き込み権限と空き容量を確認してください。',manifest:'版の履歴を保存できません。スクリプト プロパティを確認してください。',decrypt:'この合言葉ではデータを開けません。管理者に確認してください。',adminkey:'更新の合言葉が、保存済みデータの鍵と一致しません。',newkeys:'初回は、閲覧用と別の8文字以上の更新の合言葉が必要です。',verify:'暗号化の照合に失敗しました。もう一度お試しください。',version:'Code.gs と index.html を同じ版で再デプロイしてください。',permission:'GAS の実行権限を確認してください。',rpc:'GAS から応答を取得できません。「今すぐ更新」で確認してください。',response:'GAS の応答を読み取れません。「今すぐ更新」で確認してください。',quota:'GAS の利用上限に達しました。時間をおいて確認してください。',xlsx:'指定書式の写真付きExcel（.xlsx）を選んでください。記号版は使えません。',noconn:'先に設定から接続してください。'}
 function report(e){if(typeof e==='string'||typeof e==='number')note(errors[e]?'［'+e+'］'+errors[e]:'処理できませんでした。［'+e+'］',true);else{console.error(e);note('処理できませんでした：'+(e&&e.message||e),true)}}
 
@@ -185,10 +195,11 @@ async function refresh(manual){
  if(manual&&!offline)note('第'+ver+'版（'+data.rows.length+'件）を確認しました。')
 }
 async function run(task){
- if(working)return;working=true;idle=Date.now()
+ if(working){note('前の処理が終わるまで、少し待ってから押してください。');toast();return}
+ working=true;idle=Date.now();const n0=noteN
  const ids=['login','storebtn','fresh','excel','import','importD','drawlist','history','commit','cancel','forget','lockbtn'];ids.forEach(i=>$(i).disabled=true)
  try{await task()}catch(e){if($('modal').open)$('modal').close();report(e)}
- finally{working=false;ids.forEach(i=>$(i).disabled=false)}
+ finally{working=false;ids.forEach(i=>$(i).disabled=false);if(noteN!==n0)toast()}
 }
 function lockNow(){pass='';connected=false;data=emptyData();doc=null;ver=0;clearDraws();revokeUrls();render();$('pass').value='';$('modal').open&&$('modal').close();$('zoom').open&&$('zoom').close();$('settings').open||$('settings').showModal();note('ロックしました。閲覧の合言葉で再接続してください。')}
 
@@ -388,7 +399,13 @@ async function writeData(next,wk,text){
  note('暗号化しています…')
  const env=await seal(next,key,keys),chk=await open(env,key)
  if(chk.rows.length!==next.rows.length||Object.keys(chk.pics).length!==Object.keys(next.pics).length)throw 'verify'
- const res=await upload(env,wk,ver,next.rows.length,text)
+ const res=await upload(env,wk,ver,next.rows.length,text).catch(async e=>{
+  if(!['network','rpc','response'].includes(e))throw e
+  note('登録できたか確認しています…') // 届いたのに返事だけ途切れることがある。いちばん新しい版が今送ったものなら登録済み
+  const m=await request('get').catch(()=>null);if(!m||m.ver!==ver+1)throw e
+  const c=await request('chunk',{ver:m.ver,i:0}).catch(()=>null);if(!c||c.data!==JSON.stringify(env).slice(0,PART))throw e
+  return {ver:m.ver}
+ })
  doc=env;ver=res.ver;data=next;dkey=key;cachePut({url:cfg.url||'',ver,env});if(!drawOn)await loadDraws();render()
  return res
 }
@@ -415,7 +432,10 @@ $('commit').onclick=()=>run(async()=>{
   }
   note('第'+ver+'版として共有しました（'+data.rows.length+'件）。'+(res.cleanup?'古い版の整理は管理者に依頼してください。':''))
  }catch(e){
-  if(e!=='conflict')throw e
+  if(e!=='conflict'){ // 失敗したら確認画面を閉じずに、その場で知らせる（直ったと思い込まないように）
+   if(!$('modal').open||pending!==op)throw e
+   report(e);$('prog').textContent='✖ まだ登録できていません。'+$('note').textContent;$('write').focus();return
+  }
   await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})
   if(op.action==='draw')reviewDraws(op.list,op.errs,'他の人が先に図面を更新しました。最新の状態で再確認してください。')
   else if(op.action==='edit')confirmEdit(op.k,op.ch,'他の人が先に更新しました。最新の内容で、もう一度確認してください。')
@@ -613,7 +633,7 @@ async function relink(p,wk){
 
 /* ---------- ダイアログ ---------- */
 function modal(title,lines,op=null,okLabel='登録'){
- pending=op;$('heading').textContent=title;const b=$('body');b.replaceChildren()
+ pending=op;$('prog').textContent='';$('prog').className='';$('heading').textContent=title;const b=$('body');b.replaceChildren()
  for(const l of lines){if(l instanceof Node){b.append(l);continue}const p=document.createElement('p');p.textContent=l[0];if(l[1]==='bad')p.className='bad';if(l[1]==='b')p.style.fontWeight='bold';b.append(p)}
  b.scrollTop=0;$('write').value='';$('write').hidden=!op;$('commit').hidden=!op;$('commit').textContent=okLabel
  $('commit').className=op&&op.action==='delete'?'danger':'go'
@@ -643,6 +663,7 @@ $('history').onclick=()=>run(async()=>{
 })
 $('fresh').onclick=()=>run(()=>refresh(true))
 $('lockbtn').onclick=lockNow
+$('toast').onclick=()=>$('toast').hidden=true
 $('setbtn').onclick=()=>{$('pass').value='';$('storerow').hidden=!connected||offline||!doc||drawErr==='version';$('storenow').textContent='図面の保管先：'+storeName(dstore);$('settings').showModal()}
 $('setclose').onclick=()=>$('settings').close()
 function link(){const u=$('url').value.trim();$('direct').hidden=native||!validUrl(u);if(!$('direct').hidden)$('direct').href=u}
