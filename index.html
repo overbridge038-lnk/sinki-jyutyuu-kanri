@@ -23,13 +23,13 @@ details{background:#fff;border:1px solid #d3dee4;border-radius:8px;padding:.3em 
 .bar .f{height:100%;background:#8aa6b6}.bar .f i{display:block;height:100%;background:#007567}.bar .n{font-variant-numeric:tabular-nums;color:#34506a;white-space:nowrap}
 aside{margin:.5em 0}aside b{margin-left:auto}#q{flex:1 1 10em}
 article{border:1px solid #96aab6;background:#fff}
-table{width:100%;min-width:52em;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center;font-size:.9rem;color:#162b39}
-td,th{padding:.2em .25em;border-right:1px solid #9eabb3;border-bottom:1px solid #9eabb3;white-space:pre-line;overflow-wrap:anywhere}
+table{width:100%;min-width:52em;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center;font-size:.9rem;color:#000}
+td,th{color:#000;padding:.2em .25em;border-right:1px solid #9eabb3;border-bottom:1px solid #9eabb3;white-space:pre-line;overflow-wrap:anywhere}
 thead{position:sticky;top:0;z-index:3}th{background:#d9ebe8;font-weight:600;font-size:.8rem;line-height:1.3}
 tbody tr{cursor:pointer}tr:hover td{background:#f3faf7}
 td.t{text-align:left;padding-left:.4em}td.n{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:normal}td.good,td.warn,td.lost{word-break:keep-all}
 td.ph{padding:2px}td.ph img{display:inline-block;width:auto;max-width:48%;height:4em;object-fit:contain;cursor:zoom-in;vertical-align:middle}td.ph img:only-child{max-width:100%}
-.good{color:#006756;background:#e6f6ee;font-weight:bold}.warn{background:#fff3d4;color:#884c00;font-weight:bold}.lost{color:#6b7a85;background:#eef1f3}
+.good{color:#000;background:#e6f6ee;font-weight:bold}.warn{background:#fff3d4;color:#000;font-weight:bold}.lost{color:#000;background:#eef1f3}
 dialog{max-width:94vw;width:40em;border:none;border-radius:10px;padding:.8em}dialog::backdrop{background:#0f2236ad}
 #zoom{width:auto}#zoom img{display:block;max-width:88vw;max-height:72vh;margin:8px auto}
 .kv{display:grid;grid-template-columns:8em 1fr;gap:2px .5em}.kv span:nth-child(odd){color:#5a7282}
@@ -81,7 +81,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-22d'
+const VER='ver2026-12-22e'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
@@ -469,7 +469,7 @@ function render(){
   const tr=body.insertRow();tr.onclick=()=>detail(r)
   for(let i=0;i<15;i++){
    const c=tr.insertCell();c.textContent=r.v[i]||''
-   const ei=i===1?2:i-2;if(i>=1&&i<=3&&!clean(r.v[i])&&r.e&&r.e[ei]){c.textContent=r.e[ei];c.style.cssText='color:#98a6b0'}
+   const ei=i===1?2:i-2;if(i>=1&&i<=3&&!clean(r.v[i])&&r.e&&r.e[ei]){c.textContent=r.e[ei]}
    if(i===4||i===11)c.className='t';if([5,8,9,10,14].includes(i))c.className='n'
    if(i===7){c.textContent=clean(r.v[7])?r.v[7]:'空欄';c.className=cls(stOf(r))}
    if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j)};c.append(m)})}
