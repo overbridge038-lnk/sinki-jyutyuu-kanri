@@ -23,10 +23,10 @@ details{background:#fff;border:1px solid #d3dee4;border-radius:8px;padding:.3em 
 .bar .f{height:100%;background:#8aa6b6}.bar .f i{display:block;height:100%;background:#007567}.bar .n{font-variant-numeric:tabular-nums;color:#34506a;white-space:nowrap}
 aside{margin:.5em 0}aside b{margin-left:auto}#q{flex:1 1 10em}
 article{border:1px solid #96aab6;background:#fff}
-table{width:100%;min-width:52em;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center;font-size:.9rem;color:#000}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:center;font-size:.9rem;color:#000}
 td,th{color:#000;padding:.2em .25em;border-right:1px solid #9eabb3;border-bottom:1px solid #9eabb3;white-space:pre-line;overflow-wrap:anywhere}
 thead{position:sticky;top:0;z-index:3}th{background:#d9ebe8;font-weight:600;font-size:.8rem;line-height:1.3}
-tbody tr{cursor:pointer}tr:hover td{background:#f3faf7}
+tbody tr{cursor:pointer}td.pn{position:sticky;left:0;z-index:1;background:#fff;border-left:1px solid #9eabb3}th.pn{position:sticky;left:0;z-index:4;border-left:1px solid #9eabb3}tr:hover td{background:#f3faf7}
 td.t{text-align:left;padding-left:.4em}td.n{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:normal}td.good,td.warn,td.lost{word-break:keep-all}
 td.ph{padding:2px}td.ph img{display:inline-block;width:auto;max-width:48%;height:4em;object-fit:contain;cursor:zoom-in;vertical-align:middle}td.ph img:only-child{max-width:100%}
 .good{color:#000;background:#e6f6ee;font-weight:bold}.warn{background:#fff3d4;color:#000;font-weight:bold}.lost{color:#000;background:#eef1f3}
@@ -59,22 +59,22 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <details id="how"><summary>使いかた（ここを読めば誰でも同じ手順）</summary>
 <p><b>見る</b>：合言葉で接続 → 一覧・写真・グラフが出ます。グラフの棒を押すと、その状況・客先・車型だけに絞れます（見える化）。行を押すと明細と写真の拡大。</p>
 <p><b>足す・直す</b>：「Excelでダウンロード」で最新を取り、Excelに行を追加／状況を直す → 緑の点線の枠（Excelをここへドラッグ＆ドロップ）へ落とす → 内容を確認 → 更新の合言葉で登録。入力は一度だけ、転記はしません。</p>
-<p><b>品番・品名などを直す</b>：一覧の行を押す →「この明細を直す」→ 書きかえて「変更内容を確認」→ 前と後を見くらべ、更新の合言葉で登録。古いExcelを取り込んでも直した値は残り、図面も新しい品番に付け替わります。まちがえたら「履歴」から戻せます。</p>
-<p><b>治具単価を直す</b>：上の「単価を手で変更」→ 数字を直す → 更新の合言葉で変更。Excelを取り込むと2行目はExcelの値になるので、ちがうときは確認画面に⚠で出ます。</p>
+<p><b>品番・品名などを直す</b>：一覧の行を押す →「この明細を直す」→ 書きかえて「変更内容を確認」→ 前と後を見くらべ、更新の合言葉で登録。次にExcelを取り込んでも手で直した値は残り、図面も新しい品番に付け替わります。まちがえたら「履歴」から戻せます。</p>
+<p><b>治具単価を直す</b>：上の「単価を手で変更」→ 数字を直す → 更新の合言葉で変更。次にExcelを取り込んでも、手で直した値が残ります。</p>
 <p><b>図面を見る</b>：「図面」の欄の「開く」を押す → 画面いっぱいに出ます。「－」「＋」で大きさを変えます。端末に図面ファイルは残りません。</p>
 <p><b>図面を登録する</b>：ファイル名を品番にする（例 12345-67890.pdf）→ 青い点線の枠へまとめて落とす → ひも付いた品番を確認 → 更新の合言葉で登録。同じ名前は差し替え、「品番_2.pdf」のように後ろへ足すと同じ品番に追加。左右共通の図面は「12345_6-67890.pdf」か「12345(6)-67890.pdf」で、12345-67890 と 12346-67890 の両方に付きます。品番が一覧に無い図面は赤字で止めます。</p>
-<p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き、ちがう行は追加。Excelに無い行は消えません（削除は明細から）。</p>
+<p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き。Excelを取り込むと一覧は全部入れ替わり、Excelに無い行は消えます（図面は残り、まちがえても「履歴」から戻せます）。</p>
 <p><b>ミス防止（自働化・ポカヨケ）</b>：エラー行は赤字で先頭に出して登録から外します。他の人が先に更新していたら上書きせず確認し直します。登録前に新規・更新・変更なしの件数を必ず表示。まちがえても「履歴」から前の版に戻せます。</p>
 <p><b>機密</b>：GASとGoogleドライブには、受注も図面も暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
 <p id="note" role="status"></p>
 <div id="sub"></div>
 <section id="dash" hidden>
-<button id="import" class="zone">📥 追加・上書きするExcelを、ここへドラッグ＆ドロップ（押すとファイルを選べます）</button>
+<button id="import" class="zone">📥 新しいExcelを、ここへドラッグ＆ドロップ（一覧を全部入れ替え・押すと選べます）</button>
 <button id="importD" class="zone">📐 図面（ファイル名＝品番）を、ここへドラッグ＆ドロップ（まとめて可・押すと選べます）</button>
 <div class="tiles" id="tiles"></div>
 <details id="graphs"><summary>グラフ（状況別・客先別・車型別の件数）　押すと開く／閉じる</summary><div class="charts"><div class="card"><h3>状況別の件数</h3><div class="bars" id="cSt"></div></div><div class="card"><h3>客先別の件数（緑＝受注確定）</h3><div class="bars" id="cCu"></div></div><div class="card"><h3>車型別の件数（緑＝受注確定）</h3><div class="bars" id="cCa"></div></div></div></details>
-<aside><input id="q" placeholder="品番・客先などで検索" aria-label="検索" spellcheck="false" autocomplete="off"><select id="fSt" aria-label="状況"></select><select id="fCu" aria-label="客先"></select><select id="fCa" aria-label="車型"></select><button id="clear">解除</button><b id="count"></b></aside>
-<article><table><colgroup id="cols"></colgroup><thead><tr id="names"></tr></thead><tbody id="list"></tbody></table></article>
+<aside><input id="q" placeholder="品番・客先などで検索" aria-label="検索" spellcheck="false" autocomplete="off"><select id="fSt" aria-label="状況"></select><select id="fCu" aria-label="客先"></select><select id="fCa" aria-label="車型"></select><button id="clear">解除</button><button id="colbtn" hidden></button><b id="count"></b></aside>
+<article id="art"><table id="tbl"><colgroup id="cols"></colgroup><thead><tr id="names"></tr></thead><tbody id="list"></tbody></table></article>
 <p>写真・行を押すと拡大／明細。金額・数式は原本の最終保存時の値です。</p></section>
 </main>
 
@@ -94,17 +94,31 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <dialog id="dview"><div class="row"><b id="dcap"></b><span id="dtabs" class="row"></span><button id="dminus" aria-label="小さく" style="margin-left:auto">－</button><button id="dplus" aria-label="大きく">＋</button><button id="dclose">閉じる</button></div><p id="dmsg" role="status"></p><div id="darea"></div></dialog>
 <input id="file" type="file" accept=".xlsx" hidden><input id="fileD" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple hidden>
 <button id="toast" hidden></button>
-<div id="over" class="drop" hidden>ここにドロップ（Excel＝追加・上書き ／ PDF・JPG・PNG＝図面の登録）</div>
+<div id="over" class="drop" hidden>ここにドロップ（Excel＝全部入れ替え ／ PDF・JPG・PNG＝図面の登録）</div>
 
 <script>
 'use strict'
-const VER='ver2026-12-22j'
+const VER='ver2026-12-22k'
 const $=id=>document.getElementById(id)
-const letters='ABCDEFGHIJKLMNO'
+const letters=Array.from({length:78},(_,i)=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26)) // A～BZ列
+const colIx=s=>s.length>1?(s.charCodeAt(0)-64)*26+s.charCodeAt(1)-65:s.charCodeAt(0)-65
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
-const WIDTH=[38,88,90,100,210,76,130,112,62,50,84,170,100,12,84]
+/* 列は位置ではなく見出しの名前で見分ける（Excelの列が増えても動いてもよいように）。A～H列（No.～状況）だけは位置が決まり。
+   見出しは4行目、無ければ3行目。「治具（掛数/ピッチ/治具単価）」のように結合した見出しは、かっこの中を各列の名前にする */
+const nameMemo=new WeakMap()
+function names(h,nc){ // → [{id,label}]
+ const m=nameMemo.get(h);if(m&&m.length===nc)return m
+ const raw=Array.from({length:nc},(_,i)=>h[letters[i]+'4']||h[letters[i]+'3']||(nc===15&&!h.E4?DEF_HEAD[i]:'')||''),out=raw.map((t,i)=>{const s=String(t).normalize('NFKC').replace(/\s+/g,' ').trim();return {id:clean(s).toUpperCase().replace(/\([^)]*\)/g,'').replace(/け/g,''),label:s,raw:t,blank:!clean(t)}})
+ out.forEach((o,i)=>{const p=o.label.match(/^(.*?)\(([^()]*\/[^()]*)\)/);if(!p)return;const parts=p[2].split('/').map(x=>x.trim());if(!out.slice(i+1,i+parts.length).every(x=>x.blank)||i+parts.length>nc)return
+  parts.forEach((x,j)=>{out[i+j].id=clean(x).toUpperCase().replace(/け/g,'');out[i+j].label=p[1].trim()+' '+x})})
+ out.forEach((o,i)=>{if(!o.label)o.label=letters[i]+'列'});nameMemo.set(h,out);return out
+}
+const NC=()=>data.nc||15
+const colOf=id=>names(data.head,NC()).findIndex(x=>x.id===id)
+const EMW={0:2.6,1:4.8,2:5,3:5.4,4:12,5:4.4,6:7.6,7:5.4} // 列の幅（文字数）。ほかは見出しの名前で決める
+const emOf=(i,id)=>EMW[i]||({'工程':10,'材質':6.2,'売上':6.6,'荷姿仕様':6}[id]||5)
 // 同じ明細の見分け：C車型・D客先・E品番/品名。C・Dが空欄の行は「上の行と同じ」とみなす（itemKey と parseExcel の fill-down）
-const DWIDTH=92 // 図面の欄の幅
+const DWIDTH=5.4 // 図面の欄の幅（文字数）
 const MAXPX=720,PART=900000 // 写真の最大長辺（px）／1回に送る文字数
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s/g,'')
 const enc=new TextEncoder(),rnd=n=>crypto.getRandomValues(new Uint8Array(n))
@@ -120,6 +134,7 @@ const cachePut=v=>idb('readwrite',s=>s.put(v,'cache')).catch(()=>{})
 const cacheDel=()=>idb('readwrite',s=>s.delete('cache')).catch(()=>{})
 
 /* ---------- 状態 ---------- */
+let allCols=load('allCols',true)
 let cfg=load('cfg',{}),pass=cfg.remember?(cfg.key||''):''
 let ver=0,doc=null,data=emptyData(),connected=false,offline=false,pending=null,working=false,idle=Date.now()
 function emptyData(){return {v:1,head:{},rows:[],pics:{},saved:''}}
@@ -226,31 +241,38 @@ async function openBook(buf){
  function strings(e){return nodes(e,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')}
  const ss=has('sharedStrings.xml')?nodes(await xml('sharedStrings.xml'),'si').map(strings):[]
  const sheet=await xml('worksheets/sheet1.xml'),cells=new Map(),refs=new Map()
- const styles=nodes(nodes(await xml('styles.xml'),'cellXfs')[0],'xf')
+ const sx=await xml('styles.xml'),styles=nodes(nodes(sx,'cellXfs')[0],'xf'),loose=[]
+ const codes={1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',37:'#,##0;(#,##0)',38:'#,##0;(#,##0)',39:'#,##0.00;(#,##0.00)',40:'#,##0.00;(#,##0.00)'}
+ for(const x of nodes(sx,'numFmt'))if(x.parentNode.localName==='numFmts')codes[x.getAttribute('numFmtId')]=x.getAttribute('formatCode')
+ const numFmt=(val,code)=>{ // 数値の書式（桁区切り・小数・かっこ付きの負数）どおりの文字にする。日付や%などは対象外
+  const [a,b='']=code.replace(/\[[^\]]*\]|"[^"]*"|_.|\\(?![()])./g,'').replace(/\\/g,'').split(';'),m=a.trim().match(/^(#,##)?0(?:\.(0+))?$/);if(!m)return null
+  const n=+val,d=(m[2]||'').length,par=n<0&&/\(/.test(b);return (par?'(':'')+(par?-n:n).toLocaleString('ja-JP',{useGrouping:!!m[1],minimumFractionDigits:d,maximumFractionDigits:d})+(par?')':'')
+ }
  for(const c of nodes(sheet,'c')){
-  const ref=c.getAttribute('r');if(!/^[A-O]\d+$/.test(ref))continue
+  const ref=c.getAttribute('r');if(!/^(?:[A-Z]|[AB][A-Z])\d+$/.test(ref))continue
   let val=nodes(c,'v')[0]?.textContent||'',type=c.getAttribute('t')
   if(type==='s')val=ss[+val]||''
   if(type==='inlineStr')val=strings(c)
   if(type==='e')val=''
   if(!type||type==='n'){
-   const fmt=Number(styles[Number(c.getAttribute('s')||0)]?.getAttribute('numFmtId'))
-   if(val&&[2,3,4,176,177,178,179].includes(fmt)){
-    const digits=fmt===3||fmt===176?0:2,neg=+val<0&&(fmt===177||fmt===178)
-    val=(neg?'(':'')+(neg?Math.abs(+val):+val).toLocaleString('ja-JP',{useGrouping:[3,4,176,178].includes(fmt),minimumFractionDigits:digits,maximumFractionDigits:digits})+(neg?')':'')
-   }else if(val&&/^B/.test(ref)&&+val>30000&&+val<100000)val=new Date((+val-25569)*86400000).toISOString().slice(0,10)
-   else if(val&&/^[FO]/.test(ref)&&!isNaN(+val))val=(+val).toLocaleString('ja-JP',{maximumFractionDigits:8})
+   const fmt=Number(styles[Number(c.getAttribute('s')||0)]?.getAttribute('numFmtId')),t=val!==''&&!isNaN(+val)&&codes[fmt]?numFmt(val,codes[fmt]):null
+   if(t!==null)val=t
+   else if(val&&/^B\d/.test(ref)&&+val>30000&&+val<100000)val=new Date((+val-25569)*86400000).toISOString().slice(0,10)
+   else if(val&&!isNaN(+val))loose.push(ref)
   }
   cells.set(ref,val)
   if(c.hasAttribute('vm')&&ref[0]==='G')refs.set(+ref.slice(1),+c.getAttribute('vm')-1)
  }
+ // 書式の無い数値：企画数と単価だけ桁区切りにする
+ const price=[...cells].find(([k,v])=>/^[A-Z]+4$/.test(k)&&clean(v)==='単価')?.[0].slice(0,-1)||'O'
+ for(const ref of loose){const c=ref.replace(/\d+/,'');if(c==='F'||c===price)cells.set(ref,(+cells.get(ref)).toLocaleString('ja-JP',{maximumFractionDigits:8}))}
  for(const m of nodes(sheet,'mergeCell')){
-  const a=m.getAttribute('ref').match(/^([A-O])(\d+):([A-O])(\d+)$/)
+  const a=m.getAttribute('ref').match(/^([A-Z]|[AB][A-Z])(\d+):([A-Z]|[AB][A-Z])(\d+)$/)
   if(!a||a[1]===a[3]&&a[1]==='G')continue
-  const r1=+a[2],r2=+a[4],c1=a[1].charCodeAt(0),c2=a[3].charCodeAt(0)
-  if(r1<5||r2-r1>3000||c2-c1>14)continue
+  const r1=+a[2],r2=+a[4],c1=colIx(a[1]),c2=colIx(a[3])
+  if(r1<5||r2-r1>3000||c2>77)continue
   const v=cells.get(a[1]+r1);if(!v)continue
-  for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)if(!(r===r1&&c===c1)&&!cells.get(String.fromCharCode(c)+r))cells.set(String.fromCharCode(c)+r,v)
+  for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)if(!(r===r1&&c===c1)&&!cells.get(letters[c]+r))cells.set(letters[c]+r,v)
  }
  if(clean(cells.get('E4'))!=='品番/品名'||clean(cells.get('H4'))!=='状況'||cells.get('A4')==='明細記号')throw 'xlsx'
  return {sheet,cells,refs,has,xml,bytes,nodes}
@@ -288,14 +310,15 @@ async function readOriginal(buf){
  const ends=Array.from(cells.keys()).filter(k=>k[0]==='E'&&clean(cells.get(k))).map(k=>Number(k.slice(1)))
  const end=Math.max(...ends)
  if(!ends.length||end<5||end>3004)throw 'xlsx'
- for(let row=5;row<=end;row++){const g=groups.get(row);out.push({row,pics:pics.get(g||row)||[],v:Array.from(letters,c=>cells.get(c+row)||'')})}
- const head={};for(const [k,v] of cells)if(/^[A-O][24]$/.test(k)&&v)head[k]=v
- return {out,head}
+ let nc=15;for(const [k,v] of cells){const m=k.match(/^([A-Z]+)(\d+)$/);if(clean(v)&&(+m[2]===3||+m[2]===4||+m[2]>=5&&+m[2]<=end))nc=Math.max(nc,colIx(m[1])+1)}
+ for(let row=5;row<=end;row++){const g=groups.get(row);out.push({row,pics:pics.get(g||row)||[],v:letters.slice(0,nc).map(c=>cells.get(c+row)||'')})}
+ const head={};for(const [k,v] of cells)if(/^[A-Z]+[234]$/.test(k)&&v)head[k]=v
+ return {out,head,nc}
 }
 const itemKey=(e,pn)=>[e[0],e[1],pn].map(x=>clean(x).toUpperCase()).join('|')
 async function parseExcel(file){
  if(!file||!/\.xlsx$/i.test(file.name)||file.size>50000000)throw 'xlsx'
- const {out,head}=await readOriginal(await file.arrayBuffer())
+ const {out,head,nc}=await readOriginal(await file.arrayBuffer())
  const items=[],errs=[],seen=new Map();let car='',cu='',lo=''
  for(const r of out){
   const v=r.v.map((s,i)=>i===6?'':String(s).trim())
@@ -309,52 +332,58 @@ async function parseExcel(file){
   items.push({k,v,e,bins,row:r.row})
  }
  if(!items.length&&!errs.length)throw 'xlsx'
- return {items,errs,head}
+ return {items,errs,head,nc}
 }
 
 /* ---------- 差分の確認（登録前に必ず見せる）---------- */
 const aliasMap=()=>{const m=new Map();for(const [id,p] of Object.entries(data.pics))if(p[4])m.set(p[4],id);return m}
-function plan(items){
- const al=aliasMap(),canon=b=>al.get(b.id)||b.id
- const map=new Map(data.rows.map(r=>[r.k,r])),add=[],upd=[],same=[],seen=new Set()
- const head=i=>data.head[letters[i]+'4']||DEF_HEAD[i]||letters[i]
- for(const it of items){
-  seen.add(it.k);const r=map.get(it.k),label=it.e[1]+' / '+it.v[4]
-  if(!r){add.push({it,label});continue}
-  const ch=[]
-  for(let i=0;i<15;i++)if(i!==6&&(r.v[i]||'')!==(it.v[i]||''))ch.push(head(i)+'：'+(r.v[i]||'空')+'→'+(it.v[i]||'空'))
-  if(it.bins.length&&it.bins.map(canon).sort().join()!==r.pics.slice().sort().join())ch.push('写真')
-  const fixE=JSON.stringify(r.e||null)!==JSON.stringify(it.e)
-  ;(ch.length?upd:same).push({it,label,ch,fixE})
- }
- return {add,upd,same,fix:same.filter(x=>x.fixE),keep:data.rows.filter(r=>!seen.has(r.k)).length}
+/* Excelで全部入れ替える。ただし、手で直した値はExcelの値より優先して残す（adopt）。図面は別管理なので触らない */
+function colMap(batch){ // 新しい列 → 今の列（見出しの名前で対応。A～H列は位置）
+ const a=names(data.head,NC()),b=names(batch.head,batch.nc),ix=new Map();a.forEach((x,i)=>{if(i>7&&x.id&&!ix.has(x.id))ix.set(x.id,i)})
+ return b.map((x,j)=>j<8?j:x.id&&ix.has(x.id)?ix.get(x.id):-1)
 }
-/* 並び順：Excelの順を正とし、Excelに無い既存の明細は「すぐ前にあった明細」の後ろに残す */
-function ordered(old,keys){
- const inX=new Set(keys),after=new Map(),head=[];let prev=null
- for(const k of old){if(inX.has(k)){prev=k;continue}if(prev===null)head.push(k);else{if(!after.has(prev))after.set(prev,[]);after.get(prev).push(k)}}
- const out=[...head];for(const k of keys){out.push(k);if(after.has(k))out.push(...after.get(k))}
- return out
+function plan(items,batch){
+ const cm=colMap(batch),nm=names(batch.head,batch.nc),al=aliasMap(),canon=b=>al.get(b.id)||b.id
+ const map=new Map(data.rows.map(r=>[r.k,r])),add=[],upd=[],same=[],hit=new Set()
+ for(const it of items){
+  const r=map.get(it.from||it.k),label=it.e[1]+' / '+one(it.v[4])
+  if(!r||hit.has(r)){add.push({it,label});continue}
+  hit.add(r);const ch=[]
+  for(let i=0;i<batch.nc;i++){if(i===6)continue;const o=cm[i]<0?'':(i in EI?eff(r,i):r.v[cm[i]]||''),n=i in EI?eff(it,i):it.v[i]||'';if(o!==n)ch.push(nm[i].label+'：'+one(o)+'→'+one(n))}
+  if(it.bins.map(canon).sort().join()!==r.pics.slice().sort().join())ch.push(it.bins.length?'写真':'写真が無くなります')
+  ;(ch.length?upd:same).push({it,label,ch})
+ }
+ return {add,upd,same,gone:data.rows.filter(r=>!hit.has(r)),order:items.filter(x=>hit.has(map.get(x.from||x.k))).map(x=>x.from||x.k).join('\n')!==data.rows.filter(r=>hit.has(r)).map(r=>r.k).join('\n')}
 }
 function review(batch,msg=''){
- const items=adopt(batch.items),p=plan(items),kept=items.filter(x=>x.kept?.length),sum='新規 '+p.add.length+' 件　上書き '+p.upd.length+' 件　変更なし '+p.same.length+' 件　エラー '+batch.errs.length+' 件'
- const lines=[]
+ const items=adopt(batch),p=plan(items,batch),kept=items.filter(x=>x.kept?.length),hd=keepHead(batch.head),hc=headDiff(hd.head)
+ const lines=[],dm=drawMap()
  if(msg)lines.push([msg,'bad'])
- lines.push([sum,'b'])
- lines.push(['Excelから読み取った明細 '+(batch.items.length+batch.errs.length)+' 件（登録後の全件数 '+(data.rows.length+p.add.length)+' 件）。Excelの行数と合っているか確認してください。',''])
- if(p.keep)lines.push(['Excelに無い既存の明細 '+p.keep+' 件はそのまま残ります。',''])
- if(data.rows.length&&p.add.length>data.rows.length*.5)lines.push(['⚠ 新規が既存の半数を超えています。別のExcelやひな形違いでないか確認してください。','bad'])
+ lines.push(['新規 '+p.add.length+' 件　上書き '+p.upd.length+' 件　変更なし '+p.same.length+' 件　削除 '+p.gone.length+' 件　エラー '+batch.errs.length+' 件','b'])
+ lines.push(['一覧をこのExcelの内容に全部入れ替えます（'+data.rows.length+' 件 → '+items.length+' 件）。Excelの行数と合っているか確認してください。',''])
  batch.errs.forEach(e=>lines.push(['✖ '+e+'（登録しません）','bad']))
+ if(p.gone.length){
+  lines.push(['⚠ このExcelに無い明細 '+p.gone.length+' 件を消します（まちがえたら「履歴」から戻せます）。','bad'])
+  const g=document.createElement('details'),s=document.createElement('summary');s.textContent='消える明細を見る（'+p.gone.length+' 件）';g.append(s);g.open=p.gone.length<=10
+  p.gone.forEach(r=>{const q=document.createElement('p'),fx=r.fix&&Object.keys(r.fix).length;q.textContent='－ '+cuOf(r)+' / '+one(r.v[4])+(fx?'　✋手直しあり':'')+(drawsOf(r,dm).length?'　📐図面は残ります':'');if(fx)q.className='bad';g.append(q)});lines.push(g)
+ }
+ const a=names(data.head,NC()).filter((x,i)=>i>7&&!x0(x)).map(x=>x.id),b=names(batch.head,batch.nc).filter((x,i)=>i>7&&!x0(x)),plus=data.rows.length?b.filter(x=>!a.includes(x.id)):[],minus=data.rows.length?names(data.head,NC()).filter((x,i)=>i>7&&!x0(x)&&!b.some(y=>y.id===x.id)):[]
+ if(plus.length)lines.push(['増える列：'+plus.map(x=>x.label).join('、'),''])
+ if(minus.length)lines.push(['⚠ 無くなる列：'+minus.map(x=>x.label).join('、'),'bad'])
+ if(kept.length||hd.kept.length){
+  lines.push(['✋ 手で直した値を残します（明細 '+kept.length+' 件'+(hd.kept.length?'、2行目 '+hd.kept.length+' 件':'')+'）','b'])
+  hd.kept.forEach(x=>lines.push(['　2行目　'+x,'']))
+  kept.forEach(x=>lines.push(['　'+x.e[1]+' / '+one(x.v[4])+'　'+x.kept.join('、'),x.newer?'bad':'']))
+  if(kept.some(x=>x.newer))lines.push(['赤字は、手で直した後にExcel側も別の値に変わっています。Excelの値にするときは、登録後に「この明細を直す」で直してください。','bad'])
+ }
+ const lost=items.flatMap(x=>x.lost||[]);if(lost.length)lines.push(['⚠ 列が無くなったため、手直しを残せません：'+lost.join('、'),'bad'])
+ if(hc.length)lines.push(['⚠ 2行目（単価など）がExcelの値に変わります：'+hc.join('、'),'bad'])
+ if(p.order)lines.push(['並び順をExcelの順に直します。',''])
  p.add.slice(0,200).forEach(x=>lines.push(['＋ 新規　'+x.label+'（写真 '+x.it.bins.length+'）','']))
- p.upd.slice(0,200).forEach(x=>lines.push(['✎ 更新　'+x.label+'　'+x.ch.join('、'),'']))
- if(kept.length){lines.splice(msg?3:2,0,['✋ 手で直した値を '+kept.length+' 件で残します（Excelの元が直っていません）。',''],...kept.slice(0,200).map(x=>['　'+x.e[1]+' / '+one(x.v[4])+'　'+x.kept.join('、'),'']))}
- const hc=headDiff(batch.head)
- if(hc.length)lines.splice(msg?2:1,0,['⚠ 2行目（単価など）がExcelの値に変わります：'+hc.join('、')+'（手で直した値が戻っていないか確認）','bad'])
- const keys=items.map(x=>x.k),oldK=data.rows.map(r=>r.k),has=new Set(oldK),moved=ordered(oldK,keys).filter(k=>has.has(k)).join()!==oldK.join()
- if(moved)lines.splice(msg?2:1,0,['並び順をExcelの順に直します。',''])
- if(p.fix.length)lines.splice(msg?2:1,0,['空欄（上の行と同じ）の引き継ぎを '+p.fix.length+' 件で直します。',''])
- const n=p.add.length+p.upd.length+hc.length+p.fix.length+(moved?1:0)
- modal('第'+ver+'版への登録確認',lines,n?{action:'import',base:ver,items:[...p.add,...p.upd,...p.fix].map(x=>x.it),keys,batch,summary:'追加 '+p.add.length+' ／ 更新 '+p.upd.length+(hc.length?' ／ 2行目変更':'')+(moved?' ／ 並び順':'')}:null,n?'登録':'')
+ p.upd.slice(0,200).forEach(x=>lines.push(['✎ 上書き　'+x.label+'　'+x.ch.join('、'),'']))
+ const meta=JSON.stringify([data.nc||15,data.head])!==JSON.stringify([batch.nc,hd.head]),fixE=items.some(x=>{const r=data.rows.find(y=>y.k===(x.from||x.k));return r&&JSON.stringify([r.v,r.e])!==JSON.stringify([x.v,x.e])})
+ const n=items.length&&(p.add.length+p.upd.length+p.gone.length+hc.length+(p.order||meta||fixE?1:0))
+ modal('第'+ver+'版への登録確認',lines,n?{action:'import',base:ver,items,head:hd.head,nc:batch.nc,batch,summary:'入れ替え：追加 '+p.add.length+' ／ 更新 '+p.upd.length+' ／ 削除 '+p.gone.length+(kept.length?' ／ 手直し維持 '+kept.length:'')}:null,n?'全部入れ替える':'')
 }
 
 /* ---------- 版を作る ---------- */
@@ -368,23 +397,17 @@ async function shrink(blob){
 async function build(op){
  const next=structuredClone(data)
  if(op.action==='import'){
-  const al=aliasMap(),map=new Map(next.rows.map(r=>[r.k,r]));let n=0,total=op.items.reduce((a,i)=>a+i.bins.length,0)
+  const al=aliasMap(),rows=[];let n=0;const total=op.items.reduce((a,i)=>a+i.bins.length,0)
   for(const it of op.items){
-   const r=map.get(it.k)||{k:it.k,v:[],pics:[]}
-   r.v=it.v;r.e=it.e;if(it.fix&&Object.keys(it.fix).length)r.fix=it.fix;else delete r.fix
-   if(it.bins.length){
-    r.pics=[]
-    for(const b of it.bins){const cid=al.get(b.id)||b.id;if(!next.pics[cid]){note('写真を縮小中 '+(++n)+'/'+total+' …');next.pics[cid]=await shrink(b.blob)}else n++;if(!r.pics.includes(cid))r.pics.push(cid)}
-   }
-   if(!map.has(it.k)){next.rows.push(r);map.set(it.k,r)}
+   const r={k:it.k,v:it.v,e:it.e,pics:[]};if(it.fix&&Object.keys(it.fix).length)r.fix=it.fix;if(it.was?.length)r.was=it.was
+   for(const b of it.bins){const cid=al.get(b.id)||b.id;n++;if(!next.pics[cid]){note('写真を縮小中 '+n+'/'+total+' …');next.pics[cid]=await shrink(b.blob)}if(!r.pics.includes(cid))r.pics.push(cid)}
+   rows.push(r)
   }
-  const byK=new Map(next.rows.map(r=>[r.k,r]));next.rows=ordered(next.rows.map(r=>r.k),op.keys).map(k=>byK.get(k))
-  if(Object.keys(op.batch.head).length)next.head=op.batch.head
-  next.imported=new Date().toISOString()
+  next.rows=rows;next.head=op.head;next.nc=op.nc;next.imported=new Date().toISOString()
  }
  if(op.action==='delete'){next.rows=next.rows.filter(r=>r.k!==op.k)}
  if(op.action==='edit'){const r=next.rows.find(x=>x.k===op.k);if(!r)throw 'conflict';setCells(r,op.ch);if(next.rows.some(x=>x!==r&&x.k===r.k))throw 'conflict'}
- if(op.action==='head'){for(const [ref,v] of Object.entries(op.cells))next.head[ref]=v}
+ if(op.action==='head'){next.hfix={...next.hfix};for(const [ref,v] of Object.entries(op.cells)){next.head[ref]=v;const l=row2(next.head).find(x=>x.ref===ref)?.label;if(l)next.hfix[clean(l)]=v}} // 手で直した2行目の値は、次のExcelでも残す
  used(next);return next
 }
 async function writeData(next,wk,text){
@@ -452,6 +475,10 @@ function row2(h=data.head){ // [{ref,label,value}]：数値のセルを、その
  refs.forEach((r,i)=>{if(i&&isNum(h[r])){const prev=refs[i-1];out.push({ref:r,label:isNum(h[prev])?r:h[prev],value:h[r]})}})
  return out
 }
+function keepHead(h){ // 手で直した2行目の値を、同じ名前の欄に残す
+ const out={...h},kept=[];for(const x of row2(h)){const v=data.hfix?.[clean(x.label)];if(v!==undefined&&v!==x.value){out[x.ref]=v;kept.push(x.label+'「'+v+'」（Excelは「'+x.value+'」）')}}
+ return {head:out,kept}
+}
 function headDiff(nh){const ch=[];if(!Object.keys(nh).length||!row2().length)return ch;for(const c of letters){const r=c+'2',a=data.head[r]||'',b=nh[r]||'';if(a!==b&&(a||b))ch.push((row2().find(x=>x.ref===r)?.label||r)+' '+(a||'空')+'→'+(b||'空'))}return ch}
 function subLine(){
  const el=$('sub');el.replaceChildren();if(!connected)return
@@ -470,7 +497,8 @@ function editHead(){
 const urls=new Map()
 function urlOf(id){if(!urls.has(id)){const p=data.pics[id];urls.set(id,p?URL.createObjectURL(new Blob([unb64(p[1])],{type:p[0]})):'')}return urls.get(id)}
 function revokeUrls(){for(const u of urls.values())URL.revokeObjectURL(u);urls.clear()}
-const head=i=>data.head[letters[i]+'4']||DEF_HEAD[i]
+const head=i=>{const x=names(data.head,NC())[i];return x.blank?'':x.raw}
+const x0=x=>x.blank&&/^[A-Z]+列$/.test(x.label),isNum2=x=>/^-$|^-?\d[\d,]*(?:\.\d+)?$|^\([\d,.]+\)$/.test(clean(x))
 const stOf=r=>clean(r.v[7])||'空欄'
 const caOf=r=>(r.e?r.e[0]:r.v[2])||'',cuOf=r=>(r.e?r.e[1]:r.v[3])||''
 function cls(s){return s==='受注確定'?'good':s==='空欄'||s==='要確認'?'warn':s==='失注'?'lost':''}
@@ -506,19 +534,23 @@ function render(){
  const q=f.q.trim().toUpperCase()
  const shown=rows.filter(r=>(!f.st||stOf(r)===f.st)&&(!f.cu||(cuOf(r)||'（空欄）')===f.cu)&&(!f.ca||(caOf(r)||'（空欄）')===f.ca)&&(!q||[...r.v,caOf(r),cuOf(r)].some(x=>clean(x).toUpperCase().includes(q))))
  $('count').textContent=shown.length+' / '+rows.length+' 件を表示'
- const cols=$('cols'),names=$('names');cols.replaceChildren();names.replaceChildren()
- const dmap=drawMap(),wsum=WIDTH.reduce((a,b)=>a+b)+DWIDTH;WIDTH.forEach((w,i)=>{const c=document.createElement('col');c.style.width=(w/wsum*100)+'%';cols.append(c);const h=document.createElement('th');h.textContent=head(i)||'';names.append(h)
-  if(i===6){const c2=document.createElement('col');c2.style.width=(DWIDTH/wsum*100)+'%';cols.append(c2);const h2=document.createElement('th');h2.textContent='図面';names.append(h2)}})
+ const cols=$('cols'),hr=$('names');cols.replaceChildren();hr.replaceChildren()
+ const nm=names(data.head,NC()),dmap=drawMap(),filled=nm.map((x,i)=>rows.some(r=>clean(i in EI?eff(r,i):r.v[i])))
+ const vis=nm.map((x,i)=>i).filter(i=>[4,6,7].includes(i)||filled[i]||(allCols&&i>0&&!x0(nm[i]))),empty=nm.filter((x,i)=>i>0&&!x0(x)&&!filled[i]&&![4,6,7].includes(i)).length
+ $('colbtn').hidden=!empty;$('colbtn').textContent=allCols?'空の列をかくす（'+empty+'）':'空の列も出す（'+empty+'）'
+ const list=[];for(const i of vis){list.push([i,emOf(i,nm[i].id)]);if(i===6)list.push([-1,DWIDTH])}
+ const sum=list.reduce((a,x)=>a+x[1],0);$('tbl').style.minWidth=sum+'em';$('art').style.minWidth='calc('+(sum*.9).toFixed(2)+'rem + 2px)'
+ for(const [i,w] of list){const c=document.createElement('col');c.style.width=(w/sum*100)+'%';cols.append(c);const t=document.createElement('th');t.textContent=i<0?'図面':x0(nm[i])?'':i>7?nm[i].label:head(i);if(i===4)t.className='pn';hr.append(t)}
  const body=$('list');body.replaceChildren()
  for(const r of shown){
   const tr=body.insertRow();tr.onclick=()=>detail(r)
-  for(let i=0;i<15;i++){
-   const c=tr.insertCell();c.textContent=r.v[i]||''
-   const ei=i===1?2:i-2;if(i>=1&&i<=3&&!clean(r.v[i])&&r.e&&r.e[ei]){c.textContent=r.e[ei]}
-   if(i===1){c.textContent=c.textContent.replace(/年(?=\d)/g,'年\u200b');c.style.wordBreak='keep-all'}   // 「月」だけ次の行に落とさない
-   if(i===4||i===11)c.className='t';if([5,8,9,10,14].includes(i))c.className='n'
-   if(i===7){c.textContent=clean(r.v[7])?r.v[7]:'空欄';c.className=cls(stOf(r))}
-   if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j,drawsOf(r))};c.append(m)});drawCell(tr.insertCell(),r,dmap)}
+  for(const [i] of list){
+   const c=tr.insertCell();if(i<0){drawCell(c,r,dmap);continue}
+   const val=eff(r,i);c.textContent=val
+   if(i===1){c.textContent=val.replace(/年(?=\d)/g,'年\u200b');c.style.wordBreak='keep-all'}   // 「月」だけ次の行に落とさない
+   if(i===4)c.className='t pn';else if(nm[i].id==='工程')c.className='t';else if(i>4&&isNum2(val))c.className='n'
+   if(i===7){c.textContent=clean(val)?val:'空欄';c.className=cls(stOf(r))}
+   if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j,drawsOf(r))};c.append(m)})}
   }
  }
 }
@@ -530,6 +562,7 @@ $('zdraw').onclick=()=>{$('zoom').close();drawOpen(zd,0)}
 $('zclose').onclick=$('big').onclick=()=>$('zoom').close()
 $('q').oninput=()=>{f.q=$('q').value;render()}
 $('fSt').onchange=()=>{f.st=$('fSt').value;render()};$('fCu').onchange=()=>{f.cu=$('fCu').value;render()};$('fCa').onchange=()=>{f.ca=$('fCa').value;render()}
+$('colbtn').onclick=()=>{allCols=!allCols;save('allCols',allCols);render()}
 $('clear').onclick=()=>{f.q=f.st=f.cu=f.ca='';$('q').value='';render()}
 
 /* ---------- 明細を手で直す ----------
@@ -538,30 +571,49 @@ $('clear').onclick=()=>{f.q=f.st=f.cu=f.ca='';$('q').value='';render()}
 const EI={1:2,2:0,3:1} // 列→ e の位置（L/O・車型・客先）
 const eff=(r,i)=>i in EI?(clean(r.v[i])?r.v[i]:r.e?.[EI[i]]||''):r.v[i]||''
 const nrm=s=>clean(s).toUpperCase(),one=s=>String(s||'').replace(/\s*\n\s*/g,' ')||'空欄'
-const colName=i=>one(head(i)&&i!==9&&i!==10?head(i).replace(/\s+/g,' '):['治具（2つ目の欄）','治具（3つ目の欄）'][i-9]||letters[i]+'列')
+const colName=i=>names(data.head,NC())[i]?.label||letters[i]+'列'
+const num=x=>{const s=clean(x).replace(/,/g,'').replace(/^\((.*)\)$/,'-$1');return s===''?NaN:Number(s)}
+const like=(n,old,group)=>{const d=(clean(old).replace(/[()]/g,'').split('.')[1]||'').length;return n.toLocaleString('ja-JP',{useGrouping:group||/,/.test(old),minimumFractionDigits:d,maximumFractionDigits:d})}
+/* 売上＝企画数×単価、加工費＝単価－有支。元の値がこの式どおりの行だけ、直した後の値で計算し直す（手で直した欄は触らない） */
+function recalc(ref,v,nm,fix={}){
+ const at=id=>nm.findIndex(x=>x.id===id),q=at('単価'),s=at('売上'),p=at('加工費'),y=at('有支');if(q<0)return
+ const g=(a,i)=>num(a[i]),y0=a=>y<0||!clean(a[y])?0:g(a,y)
+ if(s>=0&&!fix[s]&&(ref[5]!==v[5]||ref[q]!==v[q])&&Math.abs(g(ref,s)-g(ref,5)*g(ref,q))<=Math.abs(g(ref,5))*.005+1){const n=g(v,5)*g(v,q);v[s]=isNaN(n)?'':like(n,ref[s],true)}
+ if(p>=0&&!fix[p]&&(ref[q]!==v[q]||y>=0&&ref[y]!==v[y])&&Math.abs(g(ref,p)-(g(ref,q)-y0(ref)))<=.011){const n=g(v,q)-y0(v);v[p]=isNaN(n)?'':like(n,ref[p])}
+}
 function setCells(r,ch){ // ch={列:新しい値}
- const k0=r.k;r.v=r.v.slice();r.e=(r.e||[r.v[2]||'',r.v[3]||'',r.v[1]||'']).slice();r.fix={...r.fix}
+ const k0=r.k,ref=r.v;r.v=r.v.slice();r.e=(r.e||[r.v[2]||'',r.v[3]||'',r.v[1]||'']).slice();r.fix={...r.fix}
  for(const [c,val] of Object.entries(ch)){
   const i=+c,old=eff(r,i);r.v[i]=val;if(i in EI)r.e[EI[i]]=val
   const olds=[...new Set([...(r.fix[i]||[]),old])].filter(x=>x!==val);if(olds.length)r.fix[i]=olds;else delete r.fix[i]
  }
+ recalc(ref,r.v,names(data.head,NC()),r.fix)
  r.k=itemKey(r.e,r.v[4]);r.was=[...new Set([...(r.was||[]),k0])].filter(k=>k!==r.k)
 }
-function adopt(items){
- const live=new Map(data.rows.map(r=>[r.k,r])),inX=new Set(items.map(x=>x.k)),alias=new Map()
- for(const r of data.rows)if(r.was&&!inX.has(r.k))for(const k of r.was)if(!live.has(k)&&!alias.has(k))alias.set(k,r)
- const taken=new Set()
- return items.map(it=>{
-  let r=live.get(it.k);if(!r){r=alias.get(it.k);if(r&&taken.has(r.k))r=null}
-  if(!r||!r.fix)return it
-  taken.add(r.k);const x={...it,k:r.k,v:it.v.slice(),e:it.e.slice(),fix:{},kept:[]}
-  for(const [c,olds] of Object.entries(r.fix)){
-   const i=+c,now=eff(it,i)
-   if(olds.some(o=>nrm(o)===nrm(now))){if(now!==eff(r,i))x.kept.push(colName(i)+'「'+one(eff(r,i))+'」（Excelは「'+one(now)+'」）');x.v[i]=r.v[i];if(i in EI)x.e[EI[i]]=r.e[EI[i]];x.fix[i]=olds}
-   else if(nrm(now)===nrm(eff(r,i)))x.fix[i]=olds
+const pnKey=s=>strip(String(s||'').trim().split(/\r?\n/)[0])
+function adopt(batch){
+ const items=batch.items,cm=colMap(batch),nm=names(batch.head,batch.nc),back=new Map();cm.forEach((o,j)=>{if(o>=0&&!back.has(o))back.set(o,j)})
+ const live=new Map(data.rows.map(r=>[r.k,r])),inX=new Set(items.map(x=>x.k)),pair=new Map(),used=new Set()
+ const join=(it,r)=>{if(r&&!pair.has(it)&&!used.has(r)){pair.set(it,r);used.add(r)}}
+ for(const it of items)join(it,live.get(it.k))                                   // ①車型・客先・品番/品名が同じ
+ for(const it of items)join(it,data.rows.find(r=>r.was?.includes(it.k)&&!inX.has(r.k)))  // ②手で直す前の明細と同じ
+ const rest=items.filter(x=>!pair.has(x)),cnt=new Map();for(const x of rest){const k=pnKey(x.v[4]);cnt.set(k,(cnt.get(k)||0)+1)}
+ for(const it of rest){const k=pnKey(it.v[4]),c=data.rows.filter(r=>!used.has(r)&&[r.v[4],...(r.fix?.[4]||[])].some(x=>pnKey(x)===k));if(cnt.get(k)===1&&c.length===1)join(it,c[0])} // ③品番が同じものが1つだけ
+ const out=items.map(it=>{
+  const r=pair.get(it);if(!r)return it
+  const x={...it,from:r.k,v:it.v.slice(),e:it.e.slice(),fix:{},kept:[],lost:[],was:r.was}
+  for(const [c,olds] of Object.entries(r.fix||{})){
+   const o=+c,i=back.get(o),mine=eff(r,o);if(i===undefined){x.lost.push(one(r.v[4])+' の '+colName(o));continue}
+   const now=eff(it,i),newer=nrm(now)!==nrm(mine)&&!olds.some(y=>nrm(y)===nrm(now))
+   if(nrm(now)!==nrm(mine)){x.kept.push(nm[i].label+'「'+one(mine)+'」（Excelは「'+one(now)+'」）');x.newer=x.newer||newer}
+   x.v[i]=mine;if(i in EI)x.e[EI[i]]=mine;x.fix[i]=[...olds.filter(y=>y!==now),now].filter(y=>y!==mine);if(!x.fix[i].length)x.fix[i]=[now]
   }
+  recalc(it.v,x.v,nm,x.fix);x.k=itemKey(x.e,x.v[4]);if(x.k!==it.k)x.was=[...new Set([...(x.was||[]),it.k])];x.was=(x.was||[]).filter(k=>k!==x.k)
   return x
  })
+ // 手直しを当てると別の明細と同じになるときは、その明細はExcelのままにする
+ const seen=new Map();out.forEach(x=>seen.set(x.k,(seen.get(x.k)||0)+1))
+ return out.map((x,i)=>seen.get(x.k)>1&&x.k!==items[i].k?{...items[i],from:x.from}:x)
 }
 /* Excelに書き出すとき：空欄は「上の行と同じ」の意味なので、上の行と違う値は省略せずに書く */
 function fillDown(rows){
@@ -574,7 +626,8 @@ function editRow(k,vals={}){ // vals＝入力の途中から戻ったときの�
  const box=document.createElement('div');box.className='ed';const get=[]
  const add=(label,el,value)=>{const l=document.createElement('label'),id='e_'+box.childElementCount;l.textContent=label;l.htmlFor=el.id=id;if(value!==undefined)el.value=value;el.autocomplete='off';el.spellcheck=false;box.append(l,el);return el}
  const input=(label,value,lines)=>{const el=document.createElement(lines?'textarea':'input');if(lines)el.rows=Math.max(2,String(value).split('\n').length);return add(label,el,value)}
- for(const i of [4,1,2,3,5,7,8,9,10,11,12,14,0]){
+ const nm=names(data.head,NC()),pi=colOf('単価')
+ for(const i of [4,1,2,3,5,7,...nm.map((x,i)=>i).filter(i=>i>7&&(!x0(nm[i])||clean(r.v[i]))),...(clean(r.v[0])||!x0(nm[0])?[0]:[])]){
   const old=eff(r,i),cur=vals[i]??old
   if(i===4){
    const cut=cur.search(/\n/),a=input('品番',cut<0?cur:cur.slice(0,cut)),b=input('品名',cut<0?'':cur.slice(cut+1),true)
@@ -582,7 +635,7 @@ function editRow(k,vals={}){ // vals＝入力の途中から戻ったときの�
   }else if(i===7){
    const s=document.createElement('select'),m=new Map([['','']]);for(const x of [{v:r.v},...data.rows])if(!m.has(clean(x.v[7])))m.set(clean(x.v[7]),x.v[7])
    for(const [c,raw] of m)s.add(new Option(c||'（空欄）',raw));add(colName(7),s);s.value=[...m.values()].includes(cur)?cur:m.get(clean(cur));const s0=s.value;get.push(()=>[7,s.value===s0?cur:s.value,s])
-  }else{const el=input(colName(i),cur,/\n/.test(old)||i===12||i===11);if(i===5||i===14)el.inputMode='decimal';const v0=el.value;get.push(()=>[i,el.value===v0?cur:el.value.trim(),el])}
+  }else{const el=input(colName(i),cur,/\n/.test(old)||['工程','材質'].includes(nm[i].id));if(i===5||i>7&&isNum(old))el.inputMode='decimal';const v0=el.value;get.push(()=>[i,el.value===v0?cur:el.value.trim(),el])}
  }
  const go=document.createElement('button');go.className='go';go.textContent='変更内容を確認';go.style.width='100%';go.style.cssText+=';min-height:3em;position:sticky;bottom:0'
  go.onclick=()=>{
@@ -592,7 +645,7 @@ function editRow(k,vals={}){ // vals＝入力の途中から戻ったときの�
    if(v===old)continue
    if(i===4&&!clean(el.value))return stop('品番を入力してください。',el)
    if(i in EI&&!clean(v)&&clean(old))return stop(colName(i)+'は空欄にできません（空欄は「上の行と同じ」の意味になるため）。',el)
-   if((i===5||i===14)&&clean(v)&&(isNum(old)||!clean(old))){
+   if((i===5||i===pi||i>7&&isNum(old))&&clean(v)&&(isNum(old)||!clean(old))&&!(i!==5&&i!==pi&&clean(v)==='-')){
     if(!isNum(v))return stop(colName(i)+'は数字で入力してください。',el)
     const d=(clean(old).split('.')[1]||'').length;v=Number(clean(v).replace(/,/g,'')).toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:8})
    }
@@ -602,7 +655,7 @@ function editRow(k,vals={}){ // vals＝入力の途中から戻ったときの�
   const t={...r};setCells(t,ch);if(data.rows.some(x=>x!==r&&x.k===t.k))return stop('同じ車型・客先・品番/品名の明細が、すでにあります。二重登録になるため直せません。',box.querySelector('input'))
   confirmEdit(k,ch)
  }
- modal('明細を直す　'+cuOf(r)+' / '+one(r.v[4]),[['直したいところだけ書きかえます。計算結果は自動では変わりません。',''],box,go])
+ modal('明細を直す　'+cuOf(r)+' / '+one(r.v[4]),[['直したいところだけ書きかえます。'+(colOf('売上')>=0?'売上と加工費は自動で計算し直します。':''),''],box,go])
 }
 /* 品番を直したとき、図面のひも付けも付け替える。ほかの明細がその品番を使っていれば、図面はそちらに残す */
 function relinkPlan(r,t){
@@ -617,11 +670,12 @@ function confirmEdit(k,ch,msg=''){
  if(msg)lines.push([msg,'bad'])
  const dup=data.rows.some(x=>x!==r&&x.k===t.k);if(dup)lines.push(['✖ 同じ車型・客先・品番/品名の明細がすでにあります（登録できません）。','bad'])
  for(const [i,v] of Object.entries(ch)){const d=document.createElement('div');d.className='chg';for(const [c,x] of [['n',colName(+i)],['o','前　'+one(eff(r,+i))],['w','後　'+one(v)]]){const s=document.createElement('span');s.className=c;s.textContent=x;d.append(s)}lines.push(d)}
+ const auto=t.v.map((v,i)=>i).filter(i=>!(i in ch)&&t.v[i]!==r.v[i]);if(auto.length)lines.push(['🔢 自動で計算し直します：'+auto.map(i=>colName(i)+' '+one(r.v[i])+'→'+one(t.v[i])).join('、'),''])
  if(p.hit.length)lines.push(['📐 図面 '+p.hit.length+' 件（'+p.hit.map(d=>d.n).join('、')+'）も、新しい品番に付け替えます。',''])
  if(p.left.length)lines.push(['📐 図面 '+p.left.map(d=>d.n).join('、')+' は、同じ品番を使うほかの明細に残ります。',''])
  if(p.got.length)lines.push(['📐 新しい品番の図面 '+p.got.map(d=>d.n).join('、')+' がこの明細に付きます。合っているか確認してください。','bad'])
  if(!drawOn&&4 in ch)lines.push(['⚠ 今は図面を読み込めていないため、図面の付け替えはできません。','bad'])
- lines.push(['古いExcelを取り込んでも直した値は残ります。元のExcelも直すと確実です。',''])
+ lines.push(['次にExcelを取り込んでも、手で直した値が残ります。',''])
  const back=document.createElement('button');back.textContent='入力に戻る';back.onclick=()=>editRow(k,ch);lines.push(back)
  modal('変更内容の確認',lines,dup?null:{action:'edit',k,ch,base:ver,summary:('1件修正（'+Object.keys(ch).map(i=>colName(+i)).join('、')+'）').slice(0,80)},'この内容で直す')
 }
@@ -644,7 +698,7 @@ $('modal').onclose=()=>{$('write').value='';pending=null}
 $('cancel').onclick=()=>$('modal').close()
 function detail(r){
  const kv=document.createElement('div');kv.className='kv'
- for(let i=0;i<15;i++){if(i===6||!eff(r,i))continue;const a=document.createElement('span');a.textContent=colName(i);const b=document.createElement('span');b.textContent=eff(r,i);kv.append(a,b)}
+ for(let i=0;i<NC();i++){if(i===6||!eff(r,i))continue;const a=document.createElement('span');a.textContent=colName(i);const b=document.createElement('span');b.textContent=eff(r,i);kv.append(a,b)}
  const th=document.createElement('div');th.className='thumbs';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.onclick=()=>zoomOpen(r.pics,j,drawsOf(r));th.append(m)})
  const dr=drawBox(r),ed=document.createElement('button');ed.className='go';ed.textContent='✎ この明細を直す（品番・品名・単価など）';ed.style.width='100%';ed.style.minHeight='3em';ed.hidden=offline;ed.onclick=()=>editRow(r.k)
  const fl=fixLine(r)
@@ -703,21 +757,21 @@ function photoExcel(d){
  const base='http://schemas.openxmlformats.org/',ns=base+'spreadsheetml/2006/main',rel=base+'officeDocument/2006/relationships'
  const xml=s=>String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const links=a=>'<Relationships xmlns="'+base+'package/2006/relationships">'+a.map(([k,p],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+k+'" Target="'+p+'"/>').join('')+'</Relationships>'
- const files={},cells=new Map(Object.entries(d.head)),merges=['B2:E2','I2:J2','I4:K4'],seen=new Set(),rels=[],pics=[]
- const widths=[4,11,13,16,32,13,23,12,12,12,14,32,14,3,15]
+ const files={},cells=new Map(Object.entries(d.head)),nc=d.nc||15,nm=names(d.head,nc),merges=[['B2','C2','D2','E2'],['I2','J2'],['I4','J4','K4'],...letters.slice(8,nc).filter(c=>d.head[c+'3']&&!d.head[c+'4']).map(c=>[c+'3',c+'4'])].filter(a=>!a.slice(1).some(x=>clean(d.head[x]))).map(a=>a[0]+':'+a.at(-1)),seen=new Set(),rels=[],pics=[]
+ const widths=nm.map((x,i)=>[4,11,13,16,32,13,23,12][i]||({'工程':32,'材質':14,'単価':13,'売上':16}[x.id]||(x.blank?6:12)))
+ // 数値は、読み戻したとき同じ文字になる書式（0／0.00／#,##0／#,##0.00）で書く
  function row(n,vs,h){
   let r='<row r="'+n+'" ht="'+h+'" customHeight="1">'
   vs.forEach((v,i)=>{
    const ref=letters[i]+n;if(v===''||v==null)return
-   const numeric=n>=5&&[5,14].includes(i)&&/^(?:-?[\d,]+(?:\.\d+)?|\([\d,.]+\))$/.test(v)
-   const num=numeric?Number(v.replace(/,/g,'').replace('(','-').replace(')','')):NaN
-   const style=n===4?1:n===2?2:Number.isFinite(num)?3:[4,11].includes(i)?5:0
-   r+='<c r="'+ref+'" s="'+style+'" '+(Number.isFinite(num)?'t="n"><v>'+num+'</v>':'t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is>')+'</c>'
+   const m=n>=5&&i>4&&i!==7&&/^-?(?:(?:0|[1-9]\d{0,2})(?:,\d{3})*|[1-9]\d*)(\.\d\d)?$/.test(v),num=m?Number(v.replace(/,/g,'')):NaN,gr=/,/.test(v)||(Math.abs(num)<1000&&(i===5||nm[i].id==='売上'))
+   const style=n===4||n===3?1:n===2?2:m?7+(gr?2:0)+(/\./.test(v)?1:0):i===4||nm[i].id==='工程'?5:0
+   r+='<c r="'+ref+'" s="'+style+'" '+(m?'t="n"><v>'+num+'</v>':'t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is>')+'</c>'
   })
   return r+'</row>'
  }
- const hd=n=>Array.from(letters,(x,i)=>cells.get(x+n)||(n===4?DEF_HEAD[i]:''))
- let body=row(2,hd(2),32)+row(4,hd(4),34)
+ const hd=n=>letters.slice(0,nc).map((x,i)=>cells.get(x+n)||(n===4&&nc===15&&!d.head.E4?DEF_HEAD[i]:''))
+ let body=row(2,hd(2),32)+(hd(3).some(Boolean)?row(3,hd(3),30):'')+row(4,hd(4),34)
  const vals=fillDown(d.rows)
  d.rows.forEach((r,idx)=>{
   const rn=5+idx;body+=row(rn,vals[idx],62)
@@ -735,7 +789,7 @@ function photoExcel(d){
  files['_rels/.rels']=links([['officeDocument','xl/workbook.xml']])
  files['xl/workbook.xml']='<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="新規受注状況" sheetId="1" r:id="rId1"/></sheets></workbook>'
  files['xl/_rels/workbook.xml.rels']=links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']])
- files['xl/styles.xml']='<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="10"/><name val="Yu Gothic"/></font><font><b/><sz val="11"/><name val="Yu Gothic"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD5EBE6"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7">'+[0,0,0,0,0,0,0].map((fmt,i)=>'<xf numFmtId="'+fmt+'" fontId="'+(i===1||i===2?1:0)+'" fillId="'+(i===1?2:0)+'" borderId="1" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center" horizontal="'+(['center','center','left','right','right','left','right'][i])+'" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+ files['xl/styles.xml']='<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="10"/><name val="Yu Gothic"/></font><font><b/><sz val="11"/><name val="Yu Gothic"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD5EBE6"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">'+[0,0,0,0,0,0,0,1,2,3,4].map((fmt,i)=>'<xf numFmtId="'+fmt+'" fontId="'+(i===1||i===2?1:0)+'" fillId="'+(i===1?2:0)+'" borderId="1" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center" horizontal="'+(['center','center','left','right','right','left','right'][i]||'right')+'" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
  files['xl/worksheets/sheet1.xml']='<worksheet xmlns="'+ns+'" xmlns:r="'+rel+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+body+'</sheetData><mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>'+(pics.length?'<drawing r:id="rId1"/>':'')+'</worksheet>'
  if(pics.length){
   files['xl/worksheets/_rels/sheet1.xml.rels']=links([['drawing','../drawings/drawing1.xml']])
