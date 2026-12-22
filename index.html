@@ -81,7 +81,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-22c'
+const VER='ver2026-12-22d'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
@@ -268,13 +268,13 @@ const itemKey=(e,pn)=>[e[0],e[1],pn].map(x=>clean(x).toUpperCase()).join('|')
 async function parseExcel(file){
  if(!file||!/\.xlsx$/i.test(file.name)||file.size>50000000)throw 'xlsx'
  const {out,head}=await readOriginal(await file.arrayBuffer())
- const items=[],errs=[],seen=new Map();let car='',cu=''
+ const items=[],errs=[],seen=new Map();let car='',cu='',lo=''
  for(const r of out){
   const v=r.v.map((s,i)=>i===6?'':String(s).trim())
   if(!v.some(Boolean)&&!r.pics.length)continue
-  if(clean(v[2]))car=v[2];if(clean(v[3]))cu=v[3]   // 空欄は上の行と同じ
+  if(clean(v[1]))lo=v[1];if(clean(v[2]))car=v[2];if(clean(v[3]))cu=v[3]   // 空欄は上の行と同じ（L/O・車型・客先）
   if(!clean(v[4])){errs.push(r.row+'行目　品番/品名が空欄です');continue}
-  const e=[car,cu],k=itemKey(e,v[4])
+  const e=[car,cu,lo],k=itemKey(e,v[4])
   if(seen.has(k)){errs.push(r.row+'行目　'+seen.get(k)+'行目と同じ車型・客先・品番/品名です');continue}
   seen.set(k,r.row)
   const bins=[],ids=new Set();for(const o of r.pics)if(!ids.has(o.id)){ids.add(o.id);bins.push(o)}
@@ -296,9 +296,17 @@ function plan(items){
   const ch=[]
   for(let i=0;i<15;i++)if(i!==6&&(r.v[i]||'')!==(it.v[i]||''))ch.push(head(i)+'：'+(r.v[i]||'空')+'→'+(it.v[i]||'空'))
   if(it.bins.length&&it.bins.map(canon).sort().join()!==r.pics.slice().sort().join())ch.push('写真')
-  ;(ch.length?upd:same).push({it,label,ch})
+  const fixE=JSON.stringify(r.e||null)!==JSON.stringify(it.e)
+  ;(ch.length?upd:same).push({it,label,ch,fixE})
  }
- return {add,upd,same,keep:data.rows.filter(r=>!seen.has(r.k)).length}
+ return {add,upd,same,fix:same.filter(x=>x.fixE),keep:data.rows.filter(r=>!seen.has(r.k)).length}
+}
+/* 並び順：Excelの順を正とし、Excelに無い既存の明細は「すぐ前にあった明細」の後ろに残す */
+function ordered(old,keys){
+ const inX=new Set(keys),after=new Map(),head=[];let prev=null
+ for(const k of old){if(inX.has(k)){prev=k;continue}if(prev===null)head.push(k);else{if(!after.has(prev))after.set(prev,[]);after.get(prev).push(k)}}
+ const out=[...head];for(const k of keys){out.push(k);if(after.has(k))out.push(...after.get(k))}
+ return out
 }
 function review(batch,msg=''){
  const p=plan(batch.items),sum='新規 '+p.add.length+' 件　上書き '+p.upd.length+' 件　変更なし '+p.same.length+' 件　エラー '+batch.errs.length+' 件'
@@ -313,8 +321,11 @@ function review(batch,msg=''){
  p.upd.slice(0,200).forEach(x=>lines.push(['✎ 更新　'+x.label+'　'+x.ch.join('、'),'']))
  const hc=headDiff(batch.head)
  if(hc.length)lines.splice(msg?2:1,0,['⚠ 2行目（単価など）がExcelの値に変わります：'+hc.join('、')+'（手で直した値が戻っていないか確認）','bad'])
- const n=p.add.length+p.upd.length+hc.length
- modal('第'+ver+'版への登録確認',lines,n?{action:'import',base:ver,items:[...p.add,...p.upd].map(x=>x.it),batch,summary:'追加 '+p.add.length+' ／ 更新 '+p.upd.length+(hc.length?' ／ 2行目変更':'')}:null,n?'登録':'')
+ const keys=batch.items.map(x=>x.k),oldK=data.rows.map(r=>r.k),has=new Set(oldK),moved=ordered(oldK,keys).filter(k=>has.has(k)).join()!==oldK.join()
+ if(moved)lines.splice(msg?2:1,0,['並び順をExcelの順に直します。',''])
+ if(p.fix.length)lines.splice(msg?2:1,0,['空欄（上の行と同じ）の引き継ぎを '+p.fix.length+' 件で直します。',''])
+ const n=p.add.length+p.upd.length+hc.length+p.fix.length+(moved?1:0)
+ modal('第'+ver+'版への登録確認',lines,n?{action:'import',base:ver,items:[...p.add,...p.upd,...p.fix].map(x=>x.it),keys,batch,summary:'追加 '+p.add.length+' ／ 更新 '+p.upd.length+(hc.length?' ／ 2行目変更':'')+(moved?' ／ 並び順':'')}:null,n?'登録':'')
 }
 
 /* ---------- 版を作る ---------- */
@@ -338,6 +349,7 @@ async function build(op){
    }
    if(!map.has(it.k)){next.rows.push(r);map.set(it.k,r)}
   }
+  const byK=new Map(next.rows.map(r=>[r.k,r]));next.rows=ordered(next.rows.map(r=>r.k),op.keys).map(k=>byK.get(k))
   if(Object.keys(op.batch.head).length)next.head=op.batch.head
   next.imported=new Date().toISOString()
  }
@@ -457,7 +469,7 @@ function render(){
   const tr=body.insertRow();tr.onclick=()=>detail(r)
   for(let i=0;i<15;i++){
    const c=tr.insertCell();c.textContent=r.v[i]||''
-   if((i===2||i===3)&&!clean(r.v[i])&&r.e&&r.e[i-2]){c.textContent=r.e[i-2];c.style.cssText='color:#98a6b0'}
+   const ei=i===1?2:i-2;if(i>=1&&i<=3&&!clean(r.v[i])&&r.e&&r.e[ei]){c.textContent=r.e[ei];c.style.cssText='color:#98a6b0'}
    if(i===4||i===11)c.className='t';if([5,8,9,10,14].includes(i))c.className='n'
    if(i===7){c.textContent=clean(r.v[7])?r.v[7]:'空欄';c.className=cls(stOf(r))}
    if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j)};c.append(m)})}
