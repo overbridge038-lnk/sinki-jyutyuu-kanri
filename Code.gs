@@ -1,10 +1,11 @@
 /**
- * 新規受注状況　GAS（ver2026-12-22f）
+ * 新規受注状況　GAS（ver2026-12-22g）
  * ・保存するのは「暗号化された文字列」だけです。客先・品番・単価・写真は画面側で暗号化してから届きます。
  *   GASもGoogleドライブも中身を読めません（復号に必要な合言葉は保存しません）。
  * ・画面は index.html（GitHub Pages と GAS の両方に同じものを置けます）。
  * ・スクリプト プロパティ：FOLDER_ID（専用フォルダID）／READ_KEY（閲覧の合言葉）／SEND_KEY（更新の合言葉）
  *   manifest（受注の版の索引）と draws（図面の索引）は自動で作られます。編集・削除しないでください。
+ *   drawstore（図面の保管先。暗号文）は画面の設定から変更します。
  * ・図面も暗号化した文字列だけを、FOLDER_ID の中に自動で作る「図面」フォルダへ保存します。
  */
 const KEEP = 12          // 残す版の数
@@ -34,7 +35,7 @@ function orders(q) {
     const props = PropertiesService.getScriptProperties(), p = props.getProperties()
     if (!p.FOLDER_ID || !p.READ_KEY || !p.SEND_KEY || p.READ_KEY === p.SEND_KEY ||
       [p.READ_KEY, p.SEND_KEY].some(x => x.trim().length < 8 || /^(change.?me|初期|ここに|設定してください)/i.test(x))) throw 'setup'
-    const write = ['part', 'put', 'rollback', 'dput'].includes(q.action)
+    const write = ['part', 'put', 'rollback', 'dput', 'dset'].includes(q.action)
     if (!write && !['info', 'get', 'chunk', 'hist', 'dget', 'dchunk'].includes(q.action)) throw 'input'
 
     lock = LockService.getScriptLock()
@@ -50,7 +51,14 @@ function orders(q) {
 
     if (q.action === 'hist') return { ok: true, ver, history: history.map(meta) }
     const dinfo = JSON.parse(props.getProperty('draws') || '{"ver":0}') // 図面の索引 {ver, n, folder, time}
-    if (q.action === 'info') return { ok: true, ver, dver: dinfo.ver }
+    const dset = props.getProperty('drawstore') || ''
+    if (q.action === 'info') return { ok: true, ver, dver: dinfo.ver, dset }
+    if (q.action === 'dset') { // 図面の保管先を変える（値は画面側で暗号化した文字列。空ならこのドライブ）
+      if (typeof q.value !== 'string' || q.value.length > 4000 || typeof q.base !== 'string') throw 'input'
+      if (q.base !== dset) throw 'conflict'
+      props.setProperty('drawstore', q.value)
+      return { ok: true }
+    }
 
     stage = 'folderId'
     const folder = DriveApp.getFolderById(p.FOLDER_ID.trim())
@@ -125,10 +133,10 @@ function orders(q) {
 
     if (q.action === 'get') {
       const v = q.ver === undefined ? ver : q.ver
-      if (!v) return { ok: true, ver: 0, parts: 0, count: 0 }
+      if (!v) return { ok: true, ver: 0, parts: 0, count: 0, dset }
       const item = history.find(x => x.ver === v)
       if (!item) throw 'missing'
-      return Object.assign({ ok: true }, meta(item))
+      return Object.assign({ ok: true, dset }, meta(item))
     }
     if (q.action === 'chunk') {
       if (!Number.isInteger(q.ver) || !Number.isInteger(q.i)) throw 'input'

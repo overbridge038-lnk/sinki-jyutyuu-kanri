@@ -79,6 +79,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <div class="row" style="margin-top:8px"><label class="c"><input type="checkbox" id="auto">10分ごとに新しい版を確認</label></div>
 <div class="row"><label class="c"><input type="checkbox" id="remember">専用端末で閲覧の合言葉を記憶（共用端末ではオフ）</label></div>
 <p>オフにすると、15分操作がないと画面をロックし、データは端末に残りません。端末に残るのは暗号化した控えだけです。</p>
+<div class="row" id="storerow" hidden><b id="storenow"></b><button id="storebtn">図面の保管先を変更</button></div>
 <div class="row"><button id="forget">保存情報を消去</button><button id="setclose" style="margin-left:auto">閉じる</button></div></dialog>
 
 <dialog id="modal"><h3 id="heading"></h3><div id="body"></div><p id="prog" role="status"></p>
@@ -91,7 +92,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-22f'
+const VER='ver2026-12-22g'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
@@ -166,23 +167,23 @@ async function connect(next){
  try{meta=await request('get',{},next.key,next);if(meta.ver)env=await fetchEnv(meta,next.key,next)}
  catch(e){if(e!=='network')throw e;const c=await cacheGet();if(!c||c.url!==next.url)throw e;env=c.env;meta={ver:c.ver};off=true}
  const {d,key}=env?await unlockView(env,next.key):{d:emptyData(),key:null}
- cfg=next;pass=next.key;connected=true;offline=off;doc=env;ver=meta.ver||0;data=d;dkey=key
+ cfg=next;pass=next.key;connected=true;offline=off;doc=env;ver=meta.ver||0;data=d;dkey=key;dsetRaw=meta.dset||''
  await loadDraws()
  prefs();if(env&&!off)cachePut({url:cfg.url||'',ver,env})
  idle=Date.now();$('settings').open&&$('settings').close();render()
- note(off?'接続できないため端末の控え（第'+ver+'版）を表示しています。':'つながりました。共有データ 第'+ver+'版（'+data.rows.length+'件）')
+ note(off?'接続できないため端末の控え（第'+ver+'版）を表示しています。':'つながりました。共有データ 第'+ver+'版（'+data.rows.length+'件）'+(!off&&drawErr&&drawErr!=='version'?'　⚠ 図面は開けません：'+(errors[drawErr]||drawErr):''),!off&&!!drawErr&&drawErr!=='version')
 }
 function prefs(){if(!save('cfg',{url:cfg.url,remember:cfg.remember,auto:cfg.auto,key:cfg.remember?cfg.key:''}))note('端末の保存領域を確認してください。',true);if(!cfg.remember)save('cfg',{url:cfg.url,remember:false,auto:cfg.auto,key:''})}
 async function refresh(manual){
  if(!connected)throw 'noconn'
  const info=await request('info').catch(e=>{if(e==='network')return null;throw e})
- if(info&&info.ver===ver&&!offline&&!manual){if((info.dver??-1)!==dver){await loadDraws();render()}return}
+ if(info&&info.ver===ver&&!offline&&!manual){const moved=(info.dset||'')!==dsetRaw;dsetRaw=info.dset||'';let dv=info.dver??-1;if(dstore&&!moved)dv=await dreq('info').then(r=>r.dver,()=>-2);if(moved||dv!==dver&&!(dv===-2&&!drawOn)){await loadDraws();render()}return}
  {await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})}
  if(manual&&!offline)note('第'+ver+'版（'+data.rows.length+'件）を確認しました。')
 }
 async function run(task){
  if(working)return;working=true;idle=Date.now()
- const ids=['login','fresh','excel','import','importD','drawlist','history','commit','cancel','forget','lockbtn'];ids.forEach(i=>$(i).disabled=true)
+ const ids=['login','storebtn','fresh','excel','import','importD','drawlist','history','commit','cancel','forget','lockbtn'];ids.forEach(i=>$(i).disabled=true)
  try{await task()}catch(e){if($('modal').open)$('modal').close();report(e)}
  finally{working=false;ids.forEach(i=>$(i).disabled=false)}
 }
@@ -392,6 +393,7 @@ $('commit').onclick=()=>run(async()=>{
  if(!wk){alert('更新の合言葉を入力してください。');return}
  try{
   let res
+  if(op.action==='dstore'){await moveStore($('dsUrl').value.trim(),wk);return}
   if(op.action==='draw'||op.action==='ddel'){await saveDraws(op,wk);return}
   if(op.action==='rollback'){res=await request('rollback',{base:ver,to:op.to},wk);$('modal').close();await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})}
   else{
@@ -533,7 +535,7 @@ $('history').onclick=()=>run(async()=>{
 })
 $('fresh').onclick=()=>run(()=>refresh(true))
 $('lockbtn').onclick=lockNow
-$('setbtn').onclick=()=>{$('pass').value='';$('settings').showModal()}
+$('setbtn').onclick=()=>{$('pass').value='';$('storerow').hidden=!connected||offline||!doc||drawErr==='version';$('storenow').textContent='図面の保管先：'+storeName(dstore);$('settings').showModal()}
 $('setclose').onclick=()=>$('settings').close()
 function link(){const u=$('url').value.trim();$('direct').hidden=native||!validUrl(u);if(!$('direct').hidden)$('direct').href=u}
 $('url').oninput=link
@@ -626,12 +628,24 @@ const DMAX=30000000 // 図面1件の上限（バイト）
 let draws=[],dver=-1,dkey=null,drawOn=false,drawErr='',dtok=0,dzoom=1,dnow=null
 const dcache=new Map() // 直前に開いた図面だけ、この画面のメモリに置く（ロックで消える）
 var drawTask=null
-function clearDraws(){draws=[];dver=-1;dkey=null;drawOn=false;drawErr='';dcache.clear();closeDraw()}
+function clearDraws(){dstore=dsetRaw='';draws=[];dver=-1;dkey=null;drawOn=false;drawErr='';dcache.clear();closeDraw()}
+/* 図面の保管先：dstore が空なら Googleドライブ（GAS）、URLなら社内サーバー。どちらも同じ約束（info/dget/dchunk/part/dput）で話す。
+   保管先を増やす・変えるときは、この dreq だけを直せばよい。設定は暗号化してGASに1つだけ置き、全端末に効く */
+let dstore='',dsetRaw=''
+const storeUrl=x=>{try{const u=new URL(x);return !u.username&&!u.password&&!u.search&&!u.hash&&(u.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(u.hostname)&&u.protocol==='http:')}catch{return false}}
+const storeName=u=>u?'社内サーバー（'+new URL(u).host+'）':'Googleドライブ'
+async function dreq(action,more={},key=pass,to=dstore){
+ if(!to)return request(action,more,key)
+ let res;try{res=await (await fetch(to,{method:'POST',body:JSON.stringify({action,key,...more}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})).json()}catch{throw 'drawnet'}
+ if(!res||typeof res.ok!=='boolean')throw 'drawnet'
+ if(!res.ok)throw res.err==='key'?'drawkey':res.err==='setup'?'drawsetup':res.err
+ return res
+}
 async function loadDraws(){
  draws=[];dver=-1;drawOn=false;drawErr=''
  if(offline||!dkey)return
- try{const r=await request('dget');draws=r.index?(await open(JSON.parse(r.index),dkey)).draws:[];dver=r.dver;drawOn=true}
- catch(e){drawErr=e==='input'?'version':typeof e==='string'?e:'decrypt';draws=[]}
+ try{dstore=dsetRaw?(await open(JSON.parse(dsetRaw),dkey)).url:'';const r=await dreq('dget');draws=r.index?(await open(JSON.parse(r.index),dkey)).draws:[];dver=r.dver;drawOn=true}
+ catch(e){drawErr=e==='input'&&!dstore?'version':typeof e==='string'?e:'decrypt';draws=[]}
 }
 const strip=s=>String(s).normalize('NFKC').toUpperCase().replace(/[^\p{L}\p{N}]/gu,'')
 /* 品番キー：E列の1行目と、その最初の語。2行目以降は、数字を含む品番らしい行だけ */
@@ -650,7 +664,7 @@ function drawMap(){const m=new Map();for(const d of draws){if(!m.has(d.p))m.set(
 function drawsOf(r,m=drawMap()){return partKeys(r).flatMap(k=>m.get(k)||[]).sort((a,b)=>a.at<b.at?1:-1)}
 const jday=t=>new Date(t).toLocaleDateString('ja-JP')
 function drawCell(c,r,m){
- c.className='dw';if(!drawOn){c.textContent='—';c.title=offline?'図面は通信できるときだけ開けます':'図面を読み込めていません';return}
+ c.className='dw';if(!drawOn){c.textContent='—';c.title=offline?'図面は通信できるときだけ開けます':errors[drawErr]||'図面を読み込めていません';return}
  const ds=drawsOf(r,m);if(!ds.length){c.textContent='未登録';return}
  const b=document.createElement('button');b.textContent=ds.length>1?'開く\n（'+ds.length+'件）':'開く';b.style.whiteSpace='pre-line';b.onclick=e=>{e.stopPropagation();drawOpen(ds,0)};c.append(b)
 }
@@ -713,12 +727,16 @@ function reviewDraws(list,errs,msg=''){
 
 /* 暗号化して送る。5件ごとに確定するので、途中で切れても確定した分は残る（同じ図面をもう一度落とせば続きから） */
 const aad=id=>enc.encode('draw:'+id)
+async function dputTo(to,base,files,next,del,wk){
+ const slim=a=>a.map(x=>({id:x.id,parts:x.parts}))
+ return dreq('dput',{base,files:slim(files),del:slim(del),index:JSON.stringify(await seal({draws:next},dkey,null)),n:next.length},wk,to)
+}
 async function putDraws(files,next,del,wk){
- const index=JSON.stringify(await seal({draws:next},dkey,null))
- const r=await request('dput',{base:dver,files:files.map(x=>({id:x.id,parts:x.parts})),del:del.map(x=>({id:x.id,parts:x.parts})),index,n:next.length},wk)
+ const r=await dputTo(dstore,dver,files,next,del,wk)
  draws=next;dver=r.dver;del.forEach(x=>dcache.delete(x.id));render()
 }
 async function saveDraws(op,wk){
+ if(((await request('info')).dset||'')!==dsetRaw)throw 'conflict' // 他の人が保管先を変えていたら、古い保管先へ書かない
  if(op.action==='ddel'){
   const d=draws.find(x=>x.id===op.id);if(!d)throw 'missing'
   note('図面を削除しています…');await putDraws([],draws.filter(x=>x!==d),[d],wk);$('modal').close();note('図面「'+d.n+'」を削除しました。');return
@@ -734,13 +752,48 @@ async function saveDraws(op,wk){
    const x=op.list[j],id=Array.from(rnd(9),b=>b.toString(16).padStart(2,'0')).join(''),iv=rnd(12)
    const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(id)},dkey,await x.file.arrayBuffer()))
    const s=b64(iv)+b64(c),parts=Math.ceil(s.length/PART)
-   for(let i=0;i<parts;i++){note('図面を送信中 '+(j+1)+'/'+op.list.length+'件目（'+(i+1)+'/'+parts+'）…');await request('part',{draw:true,up:id,i,data:s.slice(i*PART,(i+1)*PART)},wk)}
+   for(let i=0;i<parts;i++){note('図面を送信中 '+(j+1)+'/'+op.list.length+'件目（'+(i+1)+'/'+parts+'）…');await dreq('part',{draw:true,up:id,i,data:s.slice(i*PART,(i+1)*PART)},wk)}
    buf.push({id,parts,n:x.n,p:x.p,t:x.t,s:x.s,h:x.h,at:new Date().toISOString()})
    if(buf.length>=5||buf.reduce((a,b)=>a+b.parts,0)>=15)await flush()
   }
   await flush()
  }catch(e){if(done&&e!=='conflict'){$('modal').close();const m=errors[e]||'';note('図面 '+done+'/'+op.list.length+' 件まで登録しました。残りは止まりました。同じ図面をもう一度落とすと続きから登録できます。［'+(typeof e==='string'?e:'処理エラー')+'］'+m,true);return}throw e}
  $('modal').close();note('図面 '+done+' 件を登録しました。')
+}
+
+/* 保管先の変更：①新しい保管先につながるか試す ②図面を暗号文のまま写す ③全部写ってから切り替える。途中で止まっても今の保管先のまま */
+$('storebtn').onclick=()=>{
+ $('settings').close()
+ const box=document.createElement('div'),l=document.createElement('label'),i=document.createElement('input');i.id='dsUrl';i.value=dstore;i.placeholder='https://サーバー名:8443/';i.spellcheck=false;i.autocomplete='off';i.style.width='100%';l.htmlFor='dsUrl';l.textContent='社内サーバーのURL（空にすると Googleドライブ に戻る）';box.append(l,i)
+ modal('図面の保管先を変更',[['今の保管先：'+storeName(dstore)+'　図面 '+(drawOn?draws.length+' 件':'読み込めていません'),'b'],box,['変更を押すと、つながるか試し、図面をすべて写してから切り替えます。途中で止まったときは今の保管先のままです。全員の端末に自動で反映されます。',''],['前の保管先の図面は残ります。確認後に管理者が削除してください。','']],{action:'dstore'},'保管先を変更')
+}
+async function moveStore(to,wk){
+ const stop=m=>{$('write').value=wk;$('modal').open&&($('prog').textContent=m);alert(m)}
+ if(to&&!storeUrl(to))return stop('https:// で始まるURLを入力してください。')
+ if(to===dstore)return stop('今と同じ保管先です。')
+ if(((await request('info')).dset||'')!==dsetRaw)throw 'conflict'
+ if(!drawOn)throw drawErr||'drawnet'
+ note('新しい保管先につながるか試しています…')
+ const r=await dreq('dget',{},pass,to);let base=r.dver,there
+ try{there=r.index?(await open(JSON.parse(r.index),dkey)).draws:[]}catch{throw 'drawother'}
+ const same=(a,b)=>a.p===b.p&&a.n===b.n,ids=new Set(there.map(x=>x.id)),src=draws.slice(),todo=src.filter(d=>!ids.has(d.id))
+ let have=there,buf=[]
+ const flush=async()=>{const next=[...have.filter(x=>!buf.some(b=>same(b,x))),...buf],del=have.filter(x=>!next.includes(x));base=(await dputTo(to,base,buf,next,del,wk)).dver;have=next;buf=[]}
+ for(let j=0;j<todo.length;j++){
+  const d=todo[j]
+  for(let i=0;i<d.parts;i++){note('図面を写しています '+(j+1)+'/'+todo.length+'件目（'+(i+1)+'/'+d.parts+'）…');await dreq('part',{draw:true,up:d.id,i,data:(await dreq('dchunk',{id:d.id,i})).data},wk,to)}
+  buf.push(d);if(buf.length>=5||buf.reduce((a,b)=>a+b.parts,0)>=15)await flush()
+ }
+ // 今の保管先に無いもの（以前に削除した図面）は、新しい保管先からも外して中身をそろえる
+ if(buf.length)await flush()
+ for(;;){const now=new Set(src.map(x=>x.id)),del=have.filter(x=>!now.has(x.id)).slice(0,50);if(!del.length&&base)break;const next=have.filter(x=>!del.includes(x));base=(await dputTo(to,base,[],next,del,wk).catch(e=>{if(!have.length&&!base&&e==='input')return {dver:0};throw e})).dver;have=next;if(!del.length)break}
+ note('写した図面を確認しています…')
+ const chk=await dreq('dget',{},pass,to),got=chk.index?(await open(JSON.parse(chk.index),dkey)).draws:[]
+ if(got.length!==src.length||src.some(d=>!got.some(x=>x.id===d.id)))throw 'verify'
+ const value=to?JSON.stringify(await seal({url:to},dkey,null)):''
+ await request('dset',{value,base:dsetRaw},wk)
+ dsetRaw=value;await loadDraws();render();$('modal').close()
+ note('図面の保管先を「'+storeName(dstore)+'」に変更しました（図面 '+draws.length+' 件）。')
 }
 
 /* 図面を画面の中だけで表示する（PDFは pdfjs フォルダーの部品で描く。端末にファイルを残さない） */
@@ -760,7 +813,7 @@ async function viewOf(bytes,type){ // → {pages:[{w,h,draw(canvas,scale)}],clos
 }
 async function drawBytes(d){
  if(dcache.has(d.id))return dcache.get(d.id)
- let s='';for(let i=0;i<d.parts;i++){$('dmsg').textContent='図面を受信中 '+(i+1)+'/'+d.parts+' …';s+=(await request('dchunk',{id:d.id,i})).data}
+ let s='';for(let i=0;i<d.parts;i++){$('dmsg').textContent='図面を受信中 '+(i+1)+'/'+d.parts+' …';s+=(await dreq('dchunk',{id:d.id,i})).data}
  let b;try{b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(s.slice(0,16)),additionalData:aad(d.id)},dkey,unb64(s.slice(16))))}catch{throw 'decrypt'}
  if(dkey){dcache.set(d.id,b);if(dcache.size>3)dcache.delete(dcache.keys().next().value)}
  return b
@@ -794,6 +847,10 @@ async function paint(){
 }
 const zoomBy=k=>{dzoom=Math.max(1,Math.min(8,dzoom*k));paint().catch(e=>{console.error(e);$('dmsg').textContent='表示できませんでした。閉じてもう一度開いてください。'})}
 $('dplus').onclick=()=>zoomBy(1.5);$('dminus').onclick=()=>zoomBy(1/1.5);$('dclose').onclick=closeDraw;$('dview').onclose=freeDraw
+errors.drawnet='図面の保管先（社内サーバー）につながりません。社内のネットワークで開いているか、サーバーが動いているか確認してください。'
+errors.drawkey='社内サーバーの合言葉が、この画面の合言葉と一致しません。サーバーの設定を確認してください。'
+errors.drawsetup='社内サーバーの設定（フォルダーと合言葉）が済んでいません。'
+errors.drawother='その保管先には、別のデータの図面が入っています。空のフォルダーを使ってください。'
 errors.pdfjs='PDFの表示部品（pdfjs フォルダー）を読み込めません。通信を確認してください。'
 
 /* ---------- 自動確認・ロック・起動 ---------- */
