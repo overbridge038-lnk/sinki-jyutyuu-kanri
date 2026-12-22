@@ -733,7 +733,7 @@ $('remember').onchange=()=>{cfg.remember=$('remember').checked;if(cfg.url!==unde
 /* ---------- Excelの追加・上書き / ダウンロード ---------- */
 $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl)take(fl)}
-function take(file){run(async()=>{if(!connected)throw 'noconn';note('Excelを確認しています…');review(await parseExcel(file));note('内容を確認しました。「登録」を押すまでデータは変わりません。')})}
+function take(file){run(async()=>{if(!connected)throw 'noconn';note('Excelを確認しています…');review(await parseExcel(file));note('内容を確認しました。ボタンを押すまでデータは変わりません。')})}
 let dragN=0
 addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragN++;$('over').hidden=false;$('import').classList.add('on');$('importD').classList.add('on')}})
 addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('over').hidden=true;$('import').classList.remove('on');$('importD').classList.remove('on')}})
@@ -910,7 +910,7 @@ function takeDraws(files,forced=''){run(async()=>{
   try{const v=await viewOf(b,t);v.close()}catch(e){if(e==='pdfjs')throw e;errs.push(file.name+(e?.name==='PasswordException'?'　パスワード付きのPDFです（外してから登録）':'　壊れていて開けません'));continue}
   names.add(nk);list.push({file,n:file.name,p,ps,t,s:b.length,h:await sha(b)})
  }
- reviewDraws(list,errs);note('図面を確認しました。「登録」を押すまでデータは変わりません。')
+ reviewDraws(list,errs);note('図面を確認しました。ボタンを押すまでデータは変わりません。')
 })}
 const sameKeys=(a,b)=>keysOf(a).join()===keysOf(b).join()
 const sameDraw=x=>draws.find(d=>d.p===x.p&&d.n.normalize('NFKC').toUpperCase()===x.n.normalize('NFKC').toUpperCase())
