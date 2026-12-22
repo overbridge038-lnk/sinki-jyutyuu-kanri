@@ -1,7 +1,8 @@
 /**
- * 新規受注状況　GAS（ver2026-12-22g）
+ * 新規受注状況　GAS（ver2026-12-22p）
  * ・保存するのは「暗号化された文字列」だけです。客先・品番・単価・写真は画面側で暗号化してから届きます。
- *   GASもGoogleドライブも中身を読めません（復号に必要な合言葉は保存しません）。
+ *   READ_KEY と SEND_KEY は、画面の設定「合言葉をGASから消す」を押すと、照合用の文字列（h1:…）に置きかわります。
+ *   そのあとは、このGoogleアカウントに入られても、合言葉が分からない限り中身は読めません。
  * ・画面は index.html（GitHub Pages と GAS の両方に同じものを置けます）。
  * ・スクリプト プロパティ：FOLDER_ID（専用フォルダID）／READ_KEY（閲覧の合言葉）／SEND_KEY（更新の合言葉）
  *   manifest（受注の版の索引）と draws（図面の索引）は自動で作られます。編集・削除しないでください。
@@ -10,6 +11,7 @@
  */
 const KEEP = 12          // 残す版の数
 const PART_MAX = 1200000 // 1回で受け取る文字数の上限
+const H1 = /^h1:[0-9a-f]{64}$/ // 合言葉から作った照合用の文字列の形
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.health === '1') return ContentService.createTextOutput('ok')
@@ -35,8 +37,13 @@ function orders(q) {
     const props = PropertiesService.getScriptProperties(), p = props.getProperties()
     if (!p.FOLDER_ID || !p.READ_KEY || !p.SEND_KEY || p.READ_KEY === p.SEND_KEY ||
       [p.READ_KEY, p.SEND_KEY].some(x => x.trim().length < 8 || /^(change.?me|初期|ここに|設定してください)/i.test(x))) throw 'setup'
-    const write = ['part', 'put', 'rollback', 'dput', 'dset'].includes(q.action)
+    // 合言葉の持ち方：h1＝照合用の文字列だけ（合言葉そのものは置かない）、plain＝合言葉がそのまま入っている
+    const h1 = [p.READ_KEY, p.SEND_KEY].every(x => H1.test(x))
+    if (q.action === 'mode') return { ok: true, auth: h1 ? 'h1' : 'plain' }
+    const write = ['part', 'put', 'rollback', 'dput', 'dset', 'rekey'].includes(q.action)
     if (!write && !['info', 'get', 'chunk', 'hist', 'dget', 'dchunk'].includes(q.action)) throw 'input'
+
+    if (h1 !== H1.test(q.key)) throw h1 ? 'version' : 'plainkey' // 古い画面／設定が古い形に戻っている
 
     lock = LockService.getScriptLock()
     if (!lock.tryLock(12000)) throw 'busy'
@@ -44,6 +51,12 @@ function orders(q) {
     const n = Number(cache.get(failKey) || 0)
     if (n >= 12) throw 'limit'
     if (q.key !== (write ? p.SEND_KEY : p.READ_KEY)) { cache.put(failKey, String(n + 1), 300); throw 'key' }
+
+    if (q.action === 'rekey') { // 合言葉そのものを、画面で作った照合用の文字列に置きかえる
+      if (q.oldRead !== p.READ_KEY || !H1.test(q.read) || !H1.test(q.send) || q.read === q.send) throw 'input'
+      props.setProperties({ READ_KEY: q.read, SEND_KEY: q.send })
+      return { ok: true }
+    }
 
     const history = JSON.parse(props.getProperty('manifest') || '[]')
     const ver = history.length ? history[0].ver : 0

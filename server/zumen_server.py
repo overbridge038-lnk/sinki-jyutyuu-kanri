@@ -1,17 +1,41 @@
 # -*- coding: utf-8 -*-
-"""図面の保管サーバー（社内用）　ver2026-12-22g
+"""図面の保管サーバー（社内用）　ver2026-12-22p
 ・新規受注状況の画面から届く「暗号化済みの図面」を、社内のフォルダーに預かるだけ。中身は読めない。
 ・Python 3.8以上の標準機能だけで動く。設定は同じ場所の zumen_server.ini（見本をコピーして作る）。
+・ini の合言葉は、最初の起動のときに照合用の文字列（h1:…）へ自動で書きかえる。サーバーに合言葉は残らない。
 ・起動： python zumen_server.py
 """
-import configparser, hmac, json, os, re, ssl, sys, threading, time
+import configparser, hashlib, hmac, json, os, re, ssl, sys, threading, time, unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PART_MAX = 1200000
 BODY_MAX = 5 * PART_MAX
 ID = re.compile(r'[0-9a-f]{18}\Z')
+H1 = re.compile(r'h1:[0-9a-f]{64}\Z')  # 合言葉から作った照合用の文字列（画面の token と同じ作り方）
 LOCK = threading.Lock()
 FAILS = {}  # 合言葉の失敗 {(端末, 種類): [回数, 期限]}
+
+
+def token(key):
+    if H1.match(key):
+        return key
+    if len(key.strip()) < 8:
+        raise SystemExit('合言葉は、閲覧用と更新用で別々の8文字以上にしてください')
+    raw = unicodedata.normalize('NFC', key).encode()
+    return 'h1:' + hashlib.pbkdf2_hmac('sha256', raw, b'sinki-jyutyuu-kanri/auth/h1', 600000).hex()
+
+
+def hide_keys(ini, keys):  # ini の合言葉を、照合用の文字列に書きかえる（ほかの行はそのまま）
+    with open(ini, encoding='utf-8-sig') as f:
+        text = f.read()
+    new = text
+    for name, value in keys.items():
+        new = re.sub(r'(?m)^(%s[ \t]*[=:]).*$' % name, lambda m: m.group(1) + ' ' + value, new)
+    if new != text:
+        with open(ini + '.tmp', 'w', encoding='utf-8') as f:
+            f.write(new)
+        os.replace(ini + '.tmp', ini)
+        print('ini の合言葉を、照合用の文字列に書きかえました')
 
 
 class Err(Exception):
@@ -26,7 +50,7 @@ class Store:
     def __init__(self, folder, read_key, send_key):
         if not os.path.isdir(folder):
             raise SystemExit('フォルダーが見つかりません（zumen_server.ini の folder）')
-        if min(len(read_key.strip()), len(send_key.strip())) < 8 or read_key == send_key:
+        if read_key == send_key:
             raise SystemExit('合言葉は、閲覧用と更新用で別々の8文字以上にしてください')
         self.folder, self.read_key, self.send_key = folder, read_key, send_key
 
@@ -194,7 +218,9 @@ def main():
     if not cp.read(ini, encoding='utf-8-sig'):
         raise SystemExit('設定ファイルがありません：' + ini)
     c = cp['server']
-    store = Store(c['folder'], c['read_key'], c['send_key'])
+    keys = {k: token(c[k]) for k in ('read_key', 'send_key')}
+    store = Store(c['folder'], keys['read_key'], keys['send_key'])
+    hide_keys(ini, keys)
     origins = [x.strip() for x in c['origin'].split(',') if x.strip()]
     srv = Server((c.get('host', '0.0.0.0'), c.getint('port', 8443)), make_handler(store, origins))
     if c.get('cert'):

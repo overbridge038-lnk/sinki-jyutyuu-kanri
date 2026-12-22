@@ -70,6 +70,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き。Excelを取り込むと一覧は全部入れ替わり、Excelに無い行は消えます（図面は残り、まちがえても「履歴」から戻せます）。</p>
 <p><b>ミス防止（自働化・ポカヨケ）</b>：エラー行は赤字で先頭に出して登録から外します。他の人が先に更新していたら上書きせず確認し直します。登録前に新規・更新・変更なしの件数を必ず表示。まちがえても「履歴」から前の版に戻せます。</p>
 <p><b>更新の合言葉</b>：一度入れると、この端末が暗号化して覚え、次から入力はいりません。共用の端末では「記憶」のチェックを外してください。消すときは「入れ直す」か、設定の「保存情報を消去」を押します。</p>
+<p><b>合言葉をGASから消す（管理者・1回だけ）</b>：2つの合言葉を紙などに控える → 設定の「合言葉をGASから消す」→ 控えのとおりに入力。GASのアカウントに入られても、中身を開けなくなります。</p>
 <p><b>機密</b>：GASとGoogleドライブには、受注も図面・書類も暗号化した文字列だけを保存します。中身は合言葉を知る人の画面の中だけで読めます。</p></details>
 <p id="note" role="status"></p>
 <div id="sub"></div>
@@ -90,6 +91,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <div class="row"><label class="c"><input type="checkbox" id="remember">専用端末で閲覧の合言葉を記憶（共用端末ではオフ）</label></div>
 <p>オフにすると、15分操作がないと画面をロックし、データは端末に残りません。端末に残るのは暗号化した控えだけです。</p>
 <div class="row" id="storerow" hidden><b id="storenow"></b><button id="storebtn">図面の保管先を変更</button></div>
+<div class="row" id="keyrow" hidden><b id="keynow"></b><button id="keybtn">合言葉をGASから消す（おすすめ）</button></div>
 <div class="row"><button id="forget">保存情報を消去</button><button id="setclose" style="margin-left:auto">閉じる</button></div></dialog>
 
 <dialog id="modal"><h3 id="heading"></h3><div id="body"></div><p id="prog" role="status"></p>
@@ -104,7 +106,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-22n'
+const VER='ver2026-12-22p'
 const $=id=>document.getElementById(id)
 const letters=Array.from({length:78},(_,i)=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26)) // A～BZ列
 const colIx=s=>s.length>1?(s.charCodeAt(0)-64)*26+s.charCodeAt(1)-65:s.charCodeAt(0)-65
@@ -153,7 +155,7 @@ function toast(){
  if(!$('note').className)toastT=setTimeout(()=>$('toast').hidden=true,8000)
 }
 function note(t,bad=false){$('prog').textContent=working&&$('modal').open?t:'';$('prog').className=bad?'bad':'';noteN++;$('note').textContent=t;$('note').className=bad?'bad':''}
-const errors={key:'合言葉が違います。',limit:'5分後に再試行してください。',setup:'管理者の初期設定が必要です（スクリプト プロパティ）。',input:'データ形式を確認してください。',missing:'対象の版が見つかりません。',busy:'他の処理が進行中です。再試行してください。',server:'GASの実行権限とドライブ設定を確認してください。',folder:'保存フォルダを非公開にしてください。',network:'接続できません。「GASで開く」をお試しください。',conflict:'他の人が先に更新しました。最新を取り直しました。',folderId:'保存先を開けません。FOLDER_ID と実行者のアクセス権を確認してください。',sharing:'保存フォルダの共有設定を確認できませんでした。',create:'ドライブに保存できません。書き込み権限と空き容量を確認してください。',manifest:'版の履歴を保存できません。スクリプト プロパティを確認してください。',decrypt:'この合言葉ではデータを開けません。管理者に確認してください。',adminkey:'更新の合言葉が、保存済みデータの鍵と一致しません。',newkeys:'初回は、閲覧用と別の8文字以上の更新の合言葉が必要です。',verify:'暗号化の照合に失敗しました。もう一度お試しください。',version:'Code.gs と index.html を同じ版で再デプロイしてください。',permission:'GAS の実行権限を確認してください。',rpc:'GAS から応答を取得できません。「今すぐ更新」で確認してください。',response:'GAS の応答を読み取れません。「今すぐ更新」で確認してください。',quota:'GAS の利用上限に達しました。時間をおいて確認してください。',xlsx:'指定書式の写真付きExcel（.xlsx）を選んでください。記号版は使えません。',noconn:'先に設定から接続してください。'}
+const errors={key:'合言葉が違います。',limit:'5分後に再試行してください。',setup:'管理者の初期設定が必要です（スクリプト プロパティ）。',input:'データ形式を確認してください。',missing:'対象の版が見つかりません。',busy:'他の処理が進行中です。再試行してください。',server:'GASの実行権限とドライブ設定を確認してください。',folder:'保存フォルダを非公開にしてください。',network:'接続できません。「GASで開く」をお試しください。',conflict:'他の人が先に更新しました。最新を取り直しました。',folderId:'保存先を開けません。FOLDER_ID と実行者のアクセス権を確認してください。',sharing:'保存フォルダの共有設定を確認できませんでした。',create:'ドライブに保存できません。書き込み権限と空き容量を確認してください。',manifest:'版の履歴を保存できません。スクリプト プロパティを確認してください。',decrypt:'この合言葉ではデータを開けません。管理者に確認してください。',adminkey:'更新の合言葉が、保存済みデータの鍵と一致しません。',newkeys:'初回は、閲覧用と別の8文字以上の更新の合言葉が必要です。',verify:'暗号化の照合に失敗しました。もう一度お試しください。',version:'Code.gs と index.html を同じ版で再デプロイしてください。',permission:'GAS の実行権限を確認してください。',rpc:'GAS から応答を取得できません。「今すぐ更新」で確認してください。',response:'GAS の応答を読み取れません。「今すぐ更新」で確認してください。',quota:'GAS の利用上限に達しました。時間をおいて確認してください。',xlsx:'指定書式の写真付きExcel（.xlsx）を選んでください。記号版は使えません。',plainkey:'GASの設定が、合言葉をそのまま置く古い形に戻っています。管理者に確認してください。正しい変更なら、設定の「保存情報を消去」のあとにつなぎ直します。',noconn:'先に設定から接続してください。'}
 function report(e){if(typeof e==='string'||typeof e==='number')note(errors[e]?'［'+e+'］'+errors[e]:'処理できませんでした。［'+e+'］',true);else{console.error(e);note('処理できませんでした：'+(e&&e.message||e),true)}}
 
 /* ---------- 暗号（画面の中だけで行う）---------- */
@@ -171,8 +173,8 @@ async function sha(bin){return Array.from(new Uint8Array(await crypto.subtle.dig
 
 /* ---------- GASとの通信（暗号文だけ）---------- */
 const validUrl=x=>/^https:\/\/script\.google\.com\/(?:a\/[\w.-]+\/)?macros\/(?:a\/[\w.-]+\/)?s\/[\w-]+\/exec$/.test(x)
-async function request(action,more={},key=pass,config=cfg){
- const q={action,key,...more};let res
+async function post(q,config){
+ let res
  if(native){
   let raw
   try{raw=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).ordersText(JSON.stringify(q)))}
@@ -185,6 +187,26 @@ async function request(action,more={},key=pass,config=cfg){
  if(!res||typeof res.ok!=='boolean')throw 'response'
  if(!res.ok)throw res.err
  return res
+}
+/* 合言葉の照合：合言葉そのものは送らず、そこから作った文字列（h1:…、元には戻せない）を送る。データ鍵を包む鍵とは塩が違うので、これが漏れても中身は開けない。
+   GASの設定がまだ合言葉のままのとき（plain）と、Code.gs が古いとき（old）だけ、今までどおり合言葉で照合する。
+   一度 h1 になったGASには、この端末は二度と合言葉そのものを送らない（だまして送らせるのを防ぐ） */
+const tokens=new Map();let amode={url:null,mode:''}
+async function token(p){
+ if(!tokens.has(p)){const k=await crypto.subtle.importKey('raw',enc.encode(p.normalize('NFC')),'PBKDF2',false,['deriveBits']);tokens.set(p,'h1:'+Array.from(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('sinki-jyutyuu-kanri/auth/h1'),iterations:600000,hash:'SHA-256'},k,256)),x=>x.toString(16).padStart(2,'0')).join(''))}
+ return tokens.get(p)
+}
+const gasId=config=>native?'gas':config.url||''
+function setMode(config,mode){amode={url:gasId(config),mode};if(mode==='h1')save('h1',[...new Set([...load('h1',[]),gasId(config)])])}
+async function authMode(config){
+ if(load('h1',[]).includes(gasId(config)))amode={url:gasId(config),mode:'h1'}
+ if(amode.url!==gasId(config)||!amode.mode){let m;try{m=(await post({action:'mode'},config)).auth==='h1'?'h1':'plain'}catch(e){if(e!=='input')throw e;m='old'}setMode(config,m)}
+ return amode.mode
+}
+async function request(action,more={},key=pass,config=cfg){
+ const mode=await authMode(config)
+ if(mode!=='h1')try{return await post({action,key,...more},config)}catch(e){if(e!=='version')throw e;amode.mode='';if(await authMode(config)!=='h1')throw e} // ほかの端末が、合言葉をGASから消した直後
+ return post({action,key:await token(key),...more},config)
 }
 async function fetchEnv(meta,key,config){let s='';for(let i=0;i<meta.parts;i++){note('受信中 '+(i+1)+'/'+meta.parts+' …');s+=(await request('chunk',{ver:meta.ver,i},key,config)).data};return JSON.parse(s)}
 async function upload(env,wk,base,count,text){
@@ -222,7 +244,7 @@ async function run(task){
  try{await task()}catch(e){if($('modal').open)$('modal').close();report(e)}
  finally{working=false;ids.forEach(i=>$(i).disabled=false);if(noteN!==n0)toast()}
 }
-function lockNow(){pass=wkMem='';connected=false;data=emptyData();doc=null;ver=0;clearDraws();revokeUrls();render();$('pass').value='';$('modal').open&&$('modal').close();$('zoom').open&&$('zoom').close();$('settings').open||$('settings').showModal();note('ロックしました。閲覧の合言葉で再接続してください。')}
+function lockNow(){pass=wkMem='';tokens.clear();connected=false;data=emptyData();doc=null;ver=0;clearDraws();revokeUrls();render();$('pass').value='';$('modal').open&&$('modal').close();$('zoom').open&&$('zoom').close();$('settings').open||$('settings').showModal();note('ロックしました。閲覧の合言葉で再接続してください。')}
 
 /* ---------- Excelを読む（写真付き原本）---------- */
 function openZip(buf){
@@ -443,13 +465,14 @@ async function writeData(next,wk,text){
  return res
 }
 $('commit').onclick=()=>run(async()=>{
- const op=pending,wk=wkMem||$('write').value;$('write').value=''
+ const op=pending,wk=pending?.action==='rekey'?$('write').value:wkMem||$('write').value;$('write').value=''
  if(!op)return
  let bad=false
  if(!wk){alert('更新の合言葉を入力してください。');return}
  if(wkMem&&sure[op.action]&&!confirm(sure[op.action]))return
  try{
   let res
+  if(op.action==='rekey'){await rekey(op,wk);return}
   if(op.action==='dstore'){await moveStore($('dsUrl').value.trim(),wk);return}
   if(op.action==='draw'||op.action==='ddel'){await saveDraws(op,wk);return}
   if(op.action==='rollback'){res=await request('rollback',{base:ver,to:op.to},wk);$('modal').close();await connect({url:cfg.url,key:pass,auto:cfg.auto,remember:cfg.remember})}
@@ -704,7 +727,7 @@ async function relink(p,wk){
    端末には、データ鍵（閲覧の合言葉で開く）で暗号化して置く。閲覧の合言葉を知らない人は、端末を触っても読めず、使えない。
    ロックするとメモリから消え、つなぎ直すと戻る。正しいと確かめた合言葉だけを覚え、GASに断られたら忘れる */
 let wkMem=''
-function syncWk(){const op=pending;$('write').hidden=!op||!!wkMem;$('wkrow').hidden=!op;$('wklabel').hidden=!!wkMem;$('wknow').hidden=$('wkreset').hidden=!wkMem}
+function syncWk(){const op=pending,typed=op?.action==='rekey';$('write').hidden=!op||!!wkMem&&!typed;$('wkrow').hidden=!op||typed;$('wklabel').hidden=!!wkMem;$('wknow').hidden=$('wkreset').hidden=!wkMem}
 function forgetWk(){wkMem='';save('wk',null);syncWk()}
 async function loadWk(){const c=load('wk',null);wkMem='';if(c&&dkey)try{wkMem=(await open(c,dkey)).wk||''}catch{save('wk',null)}syncWk()}
 async function keepWk(wk){
@@ -718,6 +741,32 @@ $('keepwk').onchange=()=>save('keepwk',$('keepwk').checked)
 $('wkreset').onclick=()=>{forgetWk();$('write').value='';$('write').focus()}
 /* 合言葉を入れずに押せるので、元に戻しにくい操作はもう一度たしかめる（誤って触ったときのポカヨケ） */
 const sure={delete:'この明細を削除します。よろしいですか？',ddel:'削除します。履歴からは戻せません。よろしいですか？',rollback:'この版に戻します。よろしいですか？',dstore:'保管先を変更します。よろしいですか？'}
+
+/* ---------- 合言葉をGASから消す ----------
+   GASの設定に入っている合言葉を、照合用の文字列に置きかえる。GASのアカウントに入られても、データは開けなくなる。
+   元に戻せず、GASを見ても合言葉は分からなくなるので、控えがあることを、2つとも打ち直して確かめてから行う */
+function keyRow(){
+ $('keyrow').hidden=!connected||offline||!doc;const m=amode.mode;$('keybtn').hidden=m!=='plain'
+ $('keynow').textContent=m==='h1'?'✔ 合言葉はGASに置いていません':m==='plain'?'⚠ GASの設定に、合言葉がそのまま入っています':'⚠ 合言葉をGASから消すには、先に Code.gs を ver2026-12-22p にしてください'
+}
+$('keybtn').onclick=()=>{
+ $('settings').close()
+ const box=document.createElement('div'),i=document.createElement('input'),l=document.createElement('label'),c=document.createElement('input');box.className='row';i.type='password';i.autocomplete='off';i.placeholder='閲覧の合言葉';i.id='rkView';l.className='c';c.type='checkbox';c.id='rkNote';l.append(c,'2つの合言葉を、紙などに控えて保管した');box.append(l,i)
+ modal('合言葉をGASから消す',[['GASの設定に入っている2つの合言葉を、元に戻せない照合用の文字列に置きかえます。登録済みの受注・図面・書類と、合言葉は今のまま使えます。',''],['⚠ このあとは、GASを見ても合言葉は分かりません。2つとも忘れると、データを開く方法はありません。先に控えてください。','bad'],['⚠ 古い画面（22nまで）は使えなくなります。ほかの端末は、ページを再読み込みしてください。GASの index も、先に新しい版へ貼り替えてください。','bad'],['控えのとおりに、2つの合言葉を入力してください。','b'],box],{action:'rekey',view:i,noted:c},'GASから消す')
+}
+async function rekey(op,wk){
+ const stop=(m,el)=>{alert(m);el.focus()}
+ if(!op.noted.checked)return stop('合言葉を控えてから、チェックを入れてください。',op.noted)
+ if(op.view.value.normalize('NFC')!==pass.normalize('NFC'))return stop('閲覧の合言葉が違います。控えを確認してください。',op.view)
+ note('合言葉を確かめています…')
+ try{await unwrap(doc.keys.admin,wk)}catch{throw 'adminkey'}
+ const again=async()=>{amode={url:null,mode:''};return await authMode(cfg)==='h1'}
+ note('GASの設定を置きかえています…')
+ try{await post({action:'rekey',key:wk,oldRead:pass,read:await token(pass),send:await token(wk)},cfg)}
+ catch(e){if(!['version','network','rpc','response'].includes(e)||!await again().catch(()=>false))throw e} // 返事だけ途切れた／ほかの端末が先に済ませた
+ if(!await again())throw 'version'
+ await request('info');$('modal').close();note('合言葉をGASから消しました。合言葉は今までと同じものを使います。ほかの端末は、ページを再読み込みしてください。')
+}
 
 /* ---------- ダイアログ ---------- */
 function modal(title,lines,op=null,okLabel='登録'){
@@ -752,14 +801,14 @@ $('history').onclick=()=>run(async()=>{
 $('fresh').onclick=()=>run(()=>refresh(true))
 $('lockbtn').onclick=lockNow
 $('toast').onclick=()=>$('toast').hidden=true
-$('setbtn').onclick=()=>{$('pass').value='';$('storerow').hidden=!connected||offline||!doc||drawErr==='version';$('storenow').textContent='図面の保管先：'+storeName(dstore);$('settings').showModal()}
+$('setbtn').onclick=()=>{$('pass').value='';$('storerow').hidden=!connected||offline||!doc||drawErr==='version';keyRow();$('storenow').textContent='図面の保管先：'+storeName(dstore);$('settings').showModal()}
 $('setclose').onclick=()=>$('settings').close()
 function link(){const u=$('url').value.trim();$('direct').hidden=native||!validUrl(u);if(!$('direct').hidden)$('direct').href=u}
 $('url').oninput=link
 $('login').onclick=()=>run(async()=>{const key=$('pass').value;$('pass').value='';await connect({url:native?'':$('url').value.trim(),key,auto:$('auto').checked,remember:$('remember').checked})})
 $('forget').onclick=async()=>{
  if(!confirm('接続設定と端末の控え（暗号化済み）を消去します。'))return
- save('cfg',null);forgetWk();await cacheDel();cfg={};pass='';connected=offline=false;data=emptyData();doc=null;ver=0;clearDraws();$('url').value=$('pass').value='';$('auto').checked=$('remember').checked=false;link();render();note('接続情報を消去しました。')
+ save('cfg',null);save('h1',null);amode={url:null,mode:''};tokens.clear();forgetWk();await cacheDel();cfg={};pass='';connected=offline=false;data=emptyData();doc=null;ver=0;clearDraws();$('url').value=$('pass').value='';$('auto').checked=$('remember').checked=false;link();render();note('接続情報を消去しました。')
 }
 $('auto').onchange=()=>{cfg.auto=$('auto').checked;if(cfg.url!==undefined)prefs()}
 $('remember').onchange=()=>{cfg.remember=$('remember').checked;if(cfg.url!==undefined||native)prefs()}
@@ -854,7 +903,7 @@ const storeUrl=x=>{try{const u=new URL(x);return !u.username&&!u.password&&!u.se
 const storeName=u=>u?'社内サーバー（'+new URL(u).host+'）':'Googleドライブ'
 async function dreq(action,more={},key=pass,to=dstore){
  if(!to)return request(action,more,key)
- let res;try{res=await (await fetch(to,{method:'POST',body:JSON.stringify({action,key,...more}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})).json()}catch{throw 'drawnet'}
+ let res;try{res=await (await fetch(to,{method:'POST',body:JSON.stringify({action,key:await token(key),...more}),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'})).json()}catch{throw 'drawnet'}
  if(!res||typeof res.ok!=='boolean')throw 'drawnet'
  if(!res.ok)throw res.err==='key'?'drawkey':res.err==='setup'?'drawsetup':res.err
  return res
