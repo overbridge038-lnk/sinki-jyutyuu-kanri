@@ -81,12 +81,12 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-21k'
+const VER='ver2026-12-22b'
 const $=id=>document.getElementById(id)
 const letters='ABCDEFGHIJKLMNO'
 const DEF_HEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況','治具（掛数/ピッチ/必要数）','','','工程（箱種 / 収容数）','材質','','単価']
 const WIDTH=[38,74,90,100,210,76,140,112,62,50,84,170,100,12,84]
-const KEY_COLS=[2,3,4]      // 同じ明細とみなす列：C車型・D客先・E品番/品名（変えるときはここだけ）
+// 同じ明細の見分け：C車型・D客先・E品番/品名。C・Dが空欄の行は「上の行と同じ」とみなす（itemKey と parseExcel の fill-down）
 const MAXPX=720,PART=900000 // 写真の最大長辺（px）／1回に送る文字数
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s/g,'')
 const enc=new TextEncoder(),rnd=n=>crypto.getRandomValues(new Uint8Array(n))
@@ -264,20 +264,21 @@ async function readOriginal(buf){
  const head={};for(const [k,v] of cells)if(/^[A-O][24]$/.test(k)&&v)head[k]=v
  return {out,head}
 }
-const itemKey=v=>KEY_COLS.map(i=>clean(v[i]).toUpperCase()).join('|')
+const itemKey=(e,pn)=>[e[0],e[1],pn].map(x=>clean(x).toUpperCase()).join('|')
 async function parseExcel(file){
  if(!file||!/\.xlsx$/i.test(file.name)||file.size>50000000)throw 'xlsx'
  const {out,head}=await readOriginal(await file.arrayBuffer())
- const items=[],errs=[],seen=new Map()
+ const items=[],errs=[],seen=new Map();let car='',cu=''
  for(const r of out){
   const v=r.v.map((s,i)=>i===6?'':String(s).trim())
   if(!v.some(Boolean)&&!r.pics.length)continue
-  if(!clean(v[2])||!clean(v[3])||!clean(v[4])){errs.push(r.row+'行目　車型・客先・品番/品名のどれかが空欄です');continue}
-  const k=itemKey(v)
+  if(clean(v[2]))car=v[2];if(clean(v[3]))cu=v[3]   // 空欄は上の行と同じ
+  if(!clean(v[4])){errs.push(r.row+'行目　品番/品名が空欄です');continue}
+  const e=[car,cu],k=itemKey(e,v[4])
   if(seen.has(k)){errs.push(r.row+'行目　'+seen.get(k)+'行目と同じ車型・客先・品番/品名です');continue}
   seen.set(k,r.row)
   const bins=[],ids=new Set();for(const o of r.pics)if(!ids.has(o.id)){ids.add(o.id);bins.push(o)}
-  items.push({k,v,bins,row:r.row})
+  items.push({k,v,e,bins,row:r.row})
  }
  if(!items.length&&!errs.length)throw 'xlsx'
  return {items,errs,head}
@@ -290,7 +291,7 @@ function plan(items){
  const map=new Map(data.rows.map(r=>[r.k,r])),add=[],upd=[],same=[],seen=new Set()
  const head=i=>data.head[letters[i]+'4']||DEF_HEAD[i]||letters[i]
  for(const it of items){
-  seen.add(it.k);const r=map.get(it.k),label=it.v[3]+' / '+it.v[4]
+  seen.add(it.k);const r=map.get(it.k),label=it.e[1]+' / '+it.v[4]
   if(!r){add.push({it,label});continue}
   const ch=[]
   for(let i=0;i<15;i++)if(i!==6&&(r.v[i]||'')!==(it.v[i]||''))ch.push(head(i)+'：'+(r.v[i]||'空')+'→'+(it.v[i]||'空'))
@@ -329,7 +330,7 @@ async function build(op){
   const al=aliasMap(),map=new Map(next.rows.map(r=>[r.k,r]));let n=0,total=op.items.reduce((a,i)=>a+i.bins.length,0)
   for(const it of op.items){
    const r=map.get(it.k)||{k:it.k,v:[],pics:[]}
-   r.v=it.v
+   r.v=it.v;r.e=it.e
    if(it.bins.length){
     r.pics=[]
     for(const b of it.bins){const cid=al.get(b.id)||b.id;if(!next.pics[cid]){note('写真を縮小中 '+(++n)+'/'+total+' …');next.pics[cid]=await shrink(b.blob)}else n++;if(!r.pics.includes(cid))r.pics.push(cid)}
@@ -414,6 +415,7 @@ function urlOf(id){if(!urls.has(id)){const p=data.pics[id];urls.set(id,p?URL.cre
 function revokeUrls(){for(const u of urls.values())URL.revokeObjectURL(u);urls.clear()}
 const head=i=>data.head[letters[i]+'4']||DEF_HEAD[i]
 const stOf=r=>clean(r.v[7])||'空欄'
+const caOf=r=>(r.e?r.e[0]:r.v[2])||'',cuOf=r=>(r.e?r.e[1]:r.v[3])||''
 function cls(s){return s==='受注確定'?'good':s==='空欄'||s==='要確認'?'warn':s==='失注'?'lost':''}
 function group(key){const m=new Map();for(const r of data.rows){const k=key(r)||'（空欄）',e=m.get(k)||{label:k,n:0,ok:0};e.n++;if(clean(r.v[7])==='受注確定')e.ok++;m.set(k,e)}return [...m.values()].sort((a,b)=>b.n-a.n)}
 function bars(el,list,field,colorful){
@@ -441,11 +443,11 @@ function render(){
  const upd=data.saved?new Date(data.saved).toLocaleString('ja-JP'):'—'
  $('tiles').replaceChildren(tile('総件数',rows.length,''),tile('受注確定',ok,'ok'),tile('状況が空欄（要入力）',blank,'warn'),tile('写真なし',nop,'warn'),tile('最終更新（第'+ver+'版）',upd,''))
  $('tiles').lastChild.querySelector('b').style.fontSize='15px'
- const st=group(stOf),cu=group(r=>r.v[3]),ca=group(r=>r.v[2])
+ const st=group(stOf),cu=group(cuOf),ca=group(caOf)
  options($('fSt'),'st',st,'すべての状況');options($('fCu'),'cu',cu,'すべての客先');options($('fCa'),'ca',ca,'すべての車型')
  bars($('cSt'),st,'st',true);bars($('cCu'),cu,'cu');bars($('cCa'),ca,'ca')
  const q=f.q.trim().toUpperCase()
- const shown=rows.filter(r=>(!f.st||stOf(r)===f.st)&&(!f.cu||(r.v[3]||'（空欄）')===f.cu)&&(!f.ca||(r.v[2]||'（空欄）')===f.ca)&&(!q||r.v.some(x=>clean(x).toUpperCase().includes(q))))
+ const shown=rows.filter(r=>(!f.st||stOf(r)===f.st)&&(!f.cu||(cuOf(r)||'（空欄）')===f.cu)&&(!f.ca||(caOf(r)||'（空欄）')===f.ca)&&(!q||[...r.v,caOf(r),cuOf(r)].some(x=>clean(x).toUpperCase().includes(q))))
  $('count').textContent=shown.length+' / '+rows.length+' 件を表示'
  const cols=$('cols'),names=$('names');cols.replaceChildren();names.replaceChildren()
  const wsum=WIDTH.reduce((a,b)=>a+b);WIDTH.forEach((w,i)=>{const c=document.createElement('col');c.style.width=(w/wsum*100)+'%';cols.append(c);const h=document.createElement('th');h.textContent=head(i)||'';names.append(h)})
@@ -454,6 +456,7 @@ function render(){
   const tr=body.insertRow();tr.onclick=()=>detail(r)
   for(let i=0;i<15;i++){
    const c=tr.insertCell();c.textContent=r.v[i]||''
+   if((i===2||i===3)&&!clean(r.v[i])&&r.e&&r.e[i-2]){c.textContent=r.e[i-2];c.style.cssText='color:#98a6b0'}
    if(i===4||i===11)c.className='t';if([5,8,9,10,14].includes(i))c.className='n'
    if(i===7){c.textContent=clean(r.v[7])?r.v[7]:'空欄';c.className=cls(stOf(r))}
    if(i===6){c.textContent='';c.className='ph';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.alt='形状';m.loading='lazy';m.onclick=e=>{e.stopPropagation();zoomOpen(r.pics,j)};c.append(m)})}
@@ -483,7 +486,7 @@ function detail(r){
  const kv=document.createElement('div');kv.className='kv'
  for(let i=0;i<15;i++){if(i===6||!r.v[i])continue;const a=document.createElement('span');a.textContent=head(i)||letters[i];const b=document.createElement('span');b.textContent=r.v[i];kv.append(a,b)}
  const th=document.createElement('div');th.className='thumbs';r.pics.forEach((id,j)=>{const m=document.createElement('img');m.src=urlOf(id);m.onclick=()=>zoomOpen(r.pics,j);th.append(m)})
- modal('明細　'+(r.v[3]||'')+' / '+(r.v[4]||''),[kv,th,['削除する場合は更新の合言葉を入力して「削除」を押します（履歴から戻せます）。','']],{action:'delete',k:r.k,base:ver},'削除')
+ modal('明細　'+(cuOf(r))+' / '+(r.v[4]||''),[kv,th,['削除する場合は更新の合言葉を入力して「削除」を押します（履歴から戻せます）。','']],{action:'delete',k:r.k,base:ver},'削除')
 }
 $('history').onclick=()=>run(async()=>{
  const h=(await request('hist')).history
