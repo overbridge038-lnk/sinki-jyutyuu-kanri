@@ -122,7 +122,7 @@ td.gc div{line-height:1.35;text-align:left;padding:0 .2em}td.gc .none{background
 
 <script>
 'use strict'
-const VER='ver2026-12-25b'
+const VER='ver2026-12-25c'
 const $=id=>document.getElementById(id)
 const letters=Array.from({length:78},(_,i)=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26)) // A～BZ列
 const colIx=s=>s.length>1?(s.charCodeAt(0)-64)*26+s.charCodeAt(1)-65:s.charCodeAt(0)-65
@@ -1416,16 +1416,16 @@ const rateOf=v=>{const a=whole(v.made||(clean(v.need)?'0':'')),b=whole(v.need);r
 function groupCell(c,r,m,g){
  c.className='dw gc';const keys=partKeys(r),G=GROUP[g],line=(t,cls='')=>c.append(mkEl('div',t,cls));let any=false
  if(g==='rel'){
-  for(const [sec,,,short] of G.files){const n=sec==='min'?logsOf(keys,'min',m).length:grpFiles(r,g,sec,m).length,x=extraOf(r,g,sec).map(e=>one(e[1])).join('、');if(n)any=true;if(sec==='etc'&&!n&&!x)continue;const must=sec==='est'||sec==='insp';line(short+'　'+[x,n?n+'件':''].filter(Boolean).join('・')+(x||n?'':must?'未登録':'－'),!n&&!x&&must?'none':'')}
+  for(const [sec,,,short] of G.files){const n=sec==='min'?logsOf(keys,'min',m).length:grpFiles(r,g,sec,m).length,x=extraOf(r,g,sec).map(e=>one(e[1])).join('、');if(n||x)any=true;if(sec==='etc'&&!n&&!x)continue;const must=sec==='est'||sec==='insp';line(short+'　'+[x,n?n+'件':''].filter(Boolean).join('・')+(x||n?'':must?'未登録':'－'),!n&&!x&&must?'none':'')}
  }else{
-  const card=cardOf(keys,g,m),v=cardVals(r,g,card);any=!!card
+  const card=cardOf(keys,g,m),v=cardVals(r,g,card);any=Object.values(v).some(x=>clean(x))||extraOf(r,g).length>0 // Excelの値だけでも、何か入っていれば「開く」
   if(g==='jig'){const p=rateOf(v);if(v.tool||v.tname)line([v.tool,v.tname].filter(Boolean).join(' '));if(v.hang)line('掛け数　'+v.hang);if(v.work)line('ワーク　'+v.work,v.work==='未着'?'ng':'');if(p!==null){line('進捗　'+p+'％（'+(v.made||0)+'/'+v.need+'）');const b=mkEl('span','','bar2'),i=mkEl('i');i.style.width=Math.min(100,p)+'%';b.append(i);c.append(b)}}
   else{if(v.box)line('箱種　'+v.box);if(v.qty)line('収容数　'+v.qty);if(v.info)line('荷姿　'+one(v.info));if(v.to)line('納入先　'+v.to)}
   extraOf(r,g).forEach(([a,b])=>line(a+'　'+one(b)))
   const n=G.files.reduce((a,[sec])=>a+grpFiles(r,g,sec,m).length,0);if(n)any=true;if(n||g==='jig')line('資料　'+(n?n+'件':'未登録'),n?'':'none')
  }
  if(!keys.length)return
- const b=mkEl('button',any?'開く':g==='rel'?'＋ 付ける':'＋ 記入',any?'':'add');c.append(b);c.onclick=e=>{e.stopPropagation();groupOpen(r,g)}
+ const b=mkEl('button',any?'開く':'＋ 記入',any?'':'add');c.append(b);c.onclick=e=>{e.stopPropagation();groupOpen(r,g)}
 }
 const grpTitle=(r,g)=>GROUP[g].name+'　'+one(r.v[4])
 function fileSec(r,g,[sec,label,c]){ // ファイルの置き場所1つ分：名前・開く・付ける
