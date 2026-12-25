@@ -62,7 +62,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 .cv{display:grid;grid-template-columns:9em 1fr;border:1px solid #9eabb3;border-radius:8px;overflow:hidden;margin:.5em 0}.cv>*{padding:.45em .7em;border-bottom:1px solid #d3dee4;overflow-wrap:anywhere;white-space:pre-line}.cv>:nth-last-child(-n+2){border-bottom:none}.cv>b{background:#eef4f7}.cv .none{background:#fff3d4}.cv .ng{background:#ffe0d6;font-weight:bold}
 .bar2{display:block;height:1em;background:#dfe6ea;border-radius:6px;overflow:hidden;margin-top:.3em}.bar2 i{display:block;height:100%;background:#007567}
 .sec{border:1px solid #9eabb3;border-radius:8px;padding:.5em .7em;margin:.6em 0}.sec h4{margin:0;font-size:1.1em}.sec .top{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;justify-content:space-between}.sec button{min-height:2.8em}.sec .none{background:#fff3d4;padding:0 .4em}
-td.gc div{line-height:1.35;text-align:left;padding:0 .2em}td.gc .none{background:#fff3d4}td.gc .ng{background:#ffe0d6;font-weight:bold}td.gc button{margin-top:.25em}
+td.gc div{line-height:1.35;text-align:left;padding:0 .2em}td.gc .none{background:#fff3d4}td.gc .ng{background:#ffe0d6;font-weight:bold}td.gc button{margin-top:.25em}td.gc .rl{display:grid;grid-template-columns:auto minmax(5.4em,1fr);gap:.25em .4em;align-items:center;padding:0}td.gc .rl span{white-space:nowrap}td.gc .rl small{display:block;white-space:normal}td.gc .rl button{margin:0;min-height:2.6em;white-space:nowrap}
 .xe{border:3px solid #ab331c;border-radius:8px;padding:.6em .8em;margin:.5em 0;font-weight:bold;font-size:1.1em;color:#ab331c}.fixit{border:2px solid #007567;border-radius:8px;padding:.6em .8em;margin:.5em 0;font-weight:bold}.xe,.fixit{white-space:pre-line;overflow-wrap:anywhere}
 .pick{border:2px solid #ab331c;border-radius:8px;padding:.4em .7em;margin:.4em 0;overflow-wrap:anywhere}.pick.ok{border-color:#007567}.pick b{color:#ab331c}.pick.ok b{color:#00584d}.pick select{width:100%;min-height:2.8em;margin-top:.3em}
 .xl{background:#fff;margin:1em auto;padding:1.2em;max-width:34em;border-radius:10px}.xl a{display:block;background:#007567;color:#fff;border-radius:10px;padding:.9em;font-size:1.2rem;font-weight:bold;text-decoration:none;margin:.6em 0}
@@ -80,7 +80,7 @@ td.gc div{line-height:1.35;text-align:left;padding:0 .2em}td.gc .none{background
 <p><b>図面を登録する</b>：ファイル名を品番にする（例 12345-67890.pdf）→ 青い点線の枠へまとめて落とす → 「どの品番の、どの欄に入れます」と出るので確認 → 「入れる」を押す（合っていなければ「変える」）。同じ名前は差し替え、「品番_2.pdf」のように後ろへ足すと同じ品番に追加。左右共通の図面は「12345_6-67890.pdf」か「12345(6)-67890.pdf」で、12345-67890 と 12346-67890 の両方に付きます。品番が一覧に無い図面は赤字で止め、その場で品番を選べます。</p>
 <p><b>書類を登録する（治具資料・見積・生産準備計画書・部品検査法）</b>：図面と同じ青い点線の枠へ落とします。種類はファイル名の「塗装生産指示書」「治具資料」「見積」「生産準備計画書」「検査法」で見分け、品番はファイル名の途中にあっても読み取ります。一覧の同じ名前の列に「開く」が出ます。このほか、<b>一覧の見出しの言葉</b>がファイル名に入っていれば、その列に付きます（例：「12345-67890荷姿.pdf」→「荷姿仕様」の列）。違う列になったら、確認画面の「変える」で直せます。中身の品番がファイル名と違うときは赤字で知らせます。</p>
 <p><b>議事録・試作実績</b>：一覧の「議事録」「試作実績」の欄を押すと、日付ごとの記録が出ます。「＋ 記入する」→ 書いて「記録する」。条件・使用治具・責任者は、前に使った言葉をボタンで選べます。検査データや添付資料は、写真・PDF・Excelを付けられます。まちがえたら「直す」。受注のExcelを入れ替えても、記録は残ります。</p>
-<p><b>治具資料・荷姿・物流情報・関連資料</b>：いくつかの列を、1つの欄にまとめています。欄を押す →「記入する・直す」→ 書いて「記録する」。直す前の値と日時は「変更の履歴」に残ります。進捗率は、治具製作数と必要数から自動で計算します。写真・PDF・Excelは「＋ 付ける」から。Excelに値があれば最初から入っていて、ここで直した値は、Excelを入れ替えても残ります（「Excelでダウンロード」には入りません）。</p>
+<p><b>治具資料・荷姿・物流情報・関連資料</b>：いくつかの列を、1つの欄にまとめています。欄を押す →「記入する・直す」→ 書いて「記録する」。直す前の値と日時は「変更の履歴」に残ります。進捗率は、治具製作数と必要数から自動で計算します。写真・PDF・Excelは「＋ 付ける」から。関連資料は項目ごとにボタンがあり、「開く」ですぐ見え、「＋ 記入」ですぐファイルを選べます。2つ目を足す・削除するときは、項目の名前（ボタンの左）を押します。Excelに値があれば最初から入っていて、ここで直した値は、Excelを入れ替えても残ります（「Excelでダウンロード」には入りません）。</p>
 <p><b>Excelの書類を見る</b>：「開く」→「Excelで開く」を押すと、この端末に保存されます（保存したファイルは暗号化されていません。見終わったら消してください）。</p>
 <p><b>Excelが登録できないとき</b>：「何が違うか」と「直し方」が出ます。✖ の付いた所を直して保存し、もう一度落とします。シートの順番が違う・見出しの行が上下にずれているだけなら、自動で合わせて読みます。読めない写真は、行の番号を赤字で知らせます。</p>
 <p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き。Excelを取り込むと一覧は全部入れ替わり、Excelに無い行は消えます（図面は残り、まちがえても「履歴」から戻せます）。</p>
@@ -122,7 +122,7 @@ td.gc div{line-height:1.35;text-align:left;padding:0 .2em}td.gc .none{background
 
 <script>
 'use strict'
-const VER='ver2026-12-25c'
+const VER='ver2026-12-25d'
 const $=id=>document.getElementById(id)
 const letters=Array.from({length:78},(_,i)=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26)) // A～BZ列
 const colIx=s=>s.length>1?(s.charCodeAt(0)-64)*26+s.charCodeAt(1)-65:s.charCodeAt(0)-65
@@ -1398,7 +1398,7 @@ const GROUP={
  pack:{name:'荷姿・物流情報',w:8.6,re:/^(?:箱種|収容数|材料支給元|納入先|納入サイクル|運送会社|特殊梱包)$|荷姿/,
   f:[['box','箱種',/^箱種$/,{}],['qty','収容数',/^収容数$/,{}],['info','荷姿情報',/荷姿/,{big:1}],['from','材料支給元',/^材料支給元$/,{}],['to','納入先',/^納入先$/,{}],['cycle','納入サイクル',/^納入サイクル$/,{}],['ship','運送会社',/^運送会社$/,{}],['wrap','特殊梱包',/^特殊梱包$/,{big:1}]],
   files:[['file','荷姿の写真・資料','荷姿仕様']]},
- rel:{name:'関連資料',w:8.4,files:[['est','見積書','est','見積'],['insp','検査法','insp','検査法'],['chg','設計変更連絡書','設変','設変'],['min','議事録','','議事録'],['etc','その他','関連資料','その他']]}}
+ rel:{name:'関連資料',w:10.4,files:[['est','見積書','est','見積'],['insp','検査法','insp','検査法'],['chg','設計変更連絡書','設変','設変'],['min','議事録','','議事録'],['etc','その他','関連資料','その他']]}}
 const isCard=d=>/^card:/.test(d.c||'')
 function whereId(id){ // Excelの見出し → [まとめる欄, その中の場所]
  const hit=k=>KINDS.find(x=>x.id===k).cols.some(re=>re.test(id))
@@ -1416,7 +1416,13 @@ const rateOf=v=>{const a=whole(v.made||(clean(v.need)?'0':'')),b=whole(v.need);r
 function groupCell(c,r,m,g){
  c.className='dw gc';const keys=partKeys(r),G=GROUP[g],line=(t,cls='')=>c.append(mkEl('div',t,cls));let any=false
  if(g==='rel'){
-  for(const [sec,,,short] of G.files){const n=sec==='min'?logsOf(keys,'min',m).length:grpFiles(r,g,sec,m).length,x=extraOf(r,g,sec).map(e=>one(e[1])).join('、');if(n||x)any=true;if(sec==='etc'&&!n&&!x)continue;const must=sec==='est'||sec==='insp';line(short+'　'+[x,n?n+'件':''].filter(Boolean).join('・')+(x||n?'':must?'未登録':'－'),!n&&!x&&must?'none':'')}
+  // 項目ごとに1つずつボタンを出す：あれば「開く」（すぐ見える）、無ければ「＋ 記入」（すぐファイルを選べる）
+  const w=mkEl('div','','rl');c.append(w);c.onclick=e=>{e.stopPropagation();groupOpen(r,g)};if(!keys.length)return
+  for(const F of G.files){
+   const [sec,,,short]=F,fl=sec==='min'?logsOf(keys,'min',m):grpFiles(r,g,sec,m),n=fl.length,x=extraOf(r,g,sec).map(e=>one(e[1])).join('、'),has=n||x,l=mkEl('span',short,!has&&(sec==='est'||sec==='insp')?'none':''),b=mkEl('button',has?'開く'+(n>1?'（'+n+'件）':''):'＋ 記入',has?'':'add')
+   if(x)l.append(mkEl('small',x));b.onclick=e=>{e.stopPropagation();if(!n)return x?groupOpen(r,g):sec==='min'?logForm({kind:'min',keys}):attachTo(r,g,F);sec==='min'?logOpen(keys,'min'):drawOpen(fl,0)};w.append(l,b)
+  }
+  return
  }else{
   const card=cardOf(keys,g,m),v=cardVals(r,g,card);any=Object.values(v).some(x=>clean(x))||extraOf(r,g).length>0 // Excelの値だけでも、何か入っていれば「開く」
   if(g==='jig'){const p=rateOf(v);if(v.tool||v.tname)line([v.tool,v.tname].filter(Boolean).join(' '));if(v.hang)line('掛け数　'+v.hang);if(v.work)line('ワーク　'+v.work,v.work==='未着'?'ng':'');if(p!==null){line('進捗　'+p+'％（'+(v.made||0)+'/'+v.need+'）');const b=mkEl('span','','bar2'),i=mkEl('i');i.style.width=Math.min(100,p)+'%';b.append(i);c.append(b)}}
@@ -1428,12 +1434,16 @@ function groupCell(c,r,m,g){
  const b=mkEl('button',any?'開く':'＋ 記入',any?'':'add');c.append(b);c.onclick=e=>{e.stopPropagation();groupOpen(r,g)}
 }
 const grpTitle=(r,g)=>GROUP[g].name+'　'+one(r.v[4])
+function attachTo(r,g,[sec,,c],back){ // ファイルを選ぶ画面を出す。入れる欄と品番は決まっている
+ const id=c==='jig'||c==='est'||c==='insp'?c:(colKinds().find(k=>{const w=whereOf(k.id);return w[0]===g&&w[1]===sec&&(sec!=='file'||/荷姿/.test(k.id))})?.id||'col:'+c)
+ drawTask={key:partKeys(r)[0],c:id,back};$('fileD').click()
+}
 function fileSec(r,g,[sec,label,c]){ // ファイルの置き場所1つ分：名前・開く・付ける
  const s=mkEl('div','','sec'),t=mkEl('div','','top'),keys=partKeys(r),x=extraOf(r,g,sec);t.append(mkEl('h4',label));s.append(t)
  if(g==='rel')x.forEach(([a,b])=>s.append(mkEl('div','Excelの「'+a+'」：'+b)))
  if(sec==='min'){const L=logsOf(keys,'min'),b=mkEl('button',L.length?'議事録を見る・追加する（'+L.length+'件）':'＋ 議事録を追加する',L.length?'go':'');b.onclick=()=>L.length?logOpen(keys,'min'):logForm({kind:'min',keys});t.append(b);L.forEach(d=>s.append(mkEl('div','・'+dayText(logDay(d))+(d.rec?.memo?'　'+one(d.rec.memo).slice(0,40):''))));if(!L.length)s.append(mkEl('span','まだありません'));return s}
- const id=c==='jig'||c==='est'||c==='insp'?c:(colKinds().find(k=>{const w=whereOf(k.id);return w[0]===g&&w[1]===sec&&(sec!=='file'||/荷姿/.test(k.id))})?.id||'col:'+c),b=mkEl('button','＋ 付ける（写真・PDF・Excel）')
- b.onclick=()=>{drawTask={key:keys[0],c:id,back:()=>{const q=data.rows.find(y=>partKeys(y).includes(keys[0]));q?groupOpen(q,g):$('modal').close()}};$('fileD').click()};t.append(b)
+ const b=mkEl('button','＋ 付ける（写真・PDF・Excel）')
+ b.onclick=()=>attachTo(r,g,[sec,label,c],()=>{const q=data.rows.find(y=>partKeys(y).includes(keys[0]));q?groupOpen(q,g):$('modal').close()});t.append(b)
  const fl=grpFiles(r,g,sec);fl.forEach(d=>s.append(drawRow(d)));if(!fl.length)s.append(mkEl('span','まだありません',sec==='est'||sec==='insp'||g==='jig'&&sec==='file'?'none':''));return s
 }
 function groupOpen(r,g,msg=''){
