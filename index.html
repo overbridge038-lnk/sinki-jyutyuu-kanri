@@ -59,6 +59,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 @media(max-width:1000px){.lg thead{display:none}.lg,.lg tbody,.lg tr{display:block}.lg{border:none}.lg tr{border:2px solid #9eabb3;border-radius:8px;margin:.6em 0;overflow:hidden}.lg td{display:grid;grid-template-columns:7em 1fr;gap:.4em;align-items:center;text-align:left;border-right:none}.lg td::before{content:attr(data-l);font-weight:bold;font-size:.85em}.lg td>span{overflow-wrap:anywhere}}
 .lf{display:grid;grid-template-columns:7em 1fr;gap:.6em;align-items:start;margin:.5em 0}.lf>label,.lf>b{padding-top:.5em;font-weight:bold}.lf input,.lf textarea{width:100%;min-height:2.8em}.lf .chips{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.4em}.lf .chips button{min-height:2.8em;min-width:4em}.lf .chips button.on{background:#1d5a8c;color:#fff}.lf .fl{display:flex;gap:.5em;align-items:center;margin:.3em 0;overflow-wrap:anywhere}.lf .fl span{flex:1}
 @media(max-width:600px){.lf{grid-template-columns:1fr;gap:.1em}}
+.xe{border:3px solid #ab331c;border-radius:8px;padding:.6em .8em;margin:.5em 0;font-weight:bold;font-size:1.1em;color:#ab331c}.fixit{border:2px solid #007567;border-radius:8px;padding:.6em .8em;margin:.5em 0;font-weight:bold}.xe,.fixit{white-space:pre-line;overflow-wrap:anywhere}
 .pick{border:2px solid #ab331c;border-radius:8px;padding:.4em .7em;margin:.4em 0;overflow-wrap:anywhere}.pick.ok{border-color:#007567}.pick b{color:#ab331c}.pick.ok b{color:#00584d}.pick select{width:100%;min-height:2.8em;margin-top:.3em}
 .xl{background:#fff;margin:1em auto;padding:1.2em;max-width:34em;border-radius:10px}.xl a{display:block;background:#007567;color:#fff;border-radius:10px;padding:.9em;font-size:1.2rem;font-weight:bold;text-decoration:none;margin:.6em 0}
 </style></head><body>
@@ -76,6 +77,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 <p><b>書類を登録する（治具資料・見積・生産準備計画書・部品検査法）</b>：図面と同じ青い点線の枠へ落とします。種類はファイル名の「塗装生産指示書」「治具資料」「見積」「生産準備計画書」「検査法」で見分け、品番はファイル名の途中にあっても読み取ります。一覧の同じ名前の列に「開く」が出ます。このほか、<b>一覧の見出しの言葉</b>がファイル名に入っていれば、その列に付きます（例：「12345-67890荷姿.pdf」→「荷姿仕様」の列）。違う列になったら、確認画面の「変える」で直せます。中身の品番がファイル名と違うときは赤字で知らせます。</p>
 <p><b>議事録・試作実績</b>：一覧の「議事録」「試作実績」の欄を押すと、日付ごとの記録が出ます。「＋ 記入する」→ 書いて「記録する」。条件・使用治具・責任者は、前に使った言葉をボタンで選べます。検査データや添付資料は、写真・PDF・Excelを付けられます。まちがえたら「直す」。受注のExcelを入れ替えても、記録は残ります。</p>
 <p><b>Excelの書類を見る</b>：「開く」→「Excelで開く」を押すと、この端末に保存されます（保存したファイルは暗号化されていません。見終わったら消してください）。</p>
+<p><b>Excelが登録できないとき</b>：「何が違うか」と「直し方」が出ます。✖ の付いた所を直して保存し、もう一度落とします。シートの順番が違う・見出しの行が上下にずれているだけなら、自動で合わせて読みます。読めない写真は、行の番号を赤字で知らせます。</p>
 <p><b>同じ明細の見分け</b>：車型・客先・品番/品名が同じ行は上書き。Excelを取り込むと一覧は全部入れ替わり、Excelに無い行は消えます（図面は残り、まちがえても「履歴」から戻せます）。</p>
 <p><b>ミス防止（自働化・ポカヨケ）</b>：エラー行は赤字で先頭に出して登録から外します。他の人が先に更新していたら上書きせず確認し直します。登録前に新規・更新・変更なしの件数を必ず表示。まちがえても「履歴」から前の版に戻せます。</p>
 <p><b>更新の合言葉</b>：一度入れると、この端末が暗号化して覚え、次から入力はいりません。共用の端末では「記憶」のチェックを外してください。消すときは「入れ直す」か、設定の「保存情報を消去」を押します。</p>
@@ -115,7 +117,7 @@ input[type=checkbox]{width:1.2em;height:1.2em;min-height:0;accent-color:#007567;
 
 <script>
 'use strict'
-const VER='ver2026-12-24b'
+const VER='ver2026-12-25a'
 const $=id=>document.getElementById(id)
 const letters=Array.from({length:78},(_,i)=>(i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26)) // A～BZ列
 const colIx=s=>s.length>1?(s.charCodeAt(0)-64)*26+s.charCodeAt(1)-65:s.charCodeAt(0)-65
@@ -164,7 +166,7 @@ function toast(){
  if(!$('note').className)toastT=setTimeout(()=>$('toast').hidden=true,8000)
 }
 function note(t,bad=false){$('prog').textContent=working&&$('modal').open?t:'';$('prog').className=bad?'bad':'';noteN++;$('note').textContent=t;$('note').className=bad?'bad':''}
-const errors={key:'合言葉が違います。',limit:'5分後に再試行してください。',setup:'管理者の初期設定が必要です（スクリプト プロパティ）。',input:'データ形式を確認してください。',missing:'対象の版が見つかりません。',busy:'他の処理が進行中です。再試行してください。',server:'GASの実行権限とドライブ設定を確認してください。',folder:'保存フォルダを非公開にしてください。',network:'接続できません。「GASで開く」をお試しください。',conflict:'他の人が先に更新しました。最新を取り直しました。',folderId:'保存先を開けません。FOLDER_ID と実行者のアクセス権を確認してください。',sharing:'保存フォルダの共有設定を確認できませんでした。',create:'ドライブに保存できません。書き込み権限と空き容量を確認してください。',manifest:'版の履歴を保存できません。スクリプト プロパティを確認してください。',decrypt:'この合言葉ではデータを開けません。管理者に確認してください。',adminkey:'更新の合言葉が、保存済みデータの鍵と一致しません。',newkeys:'初回は、閲覧用と別の8文字以上の更新の合言葉が必要です。',verify:'暗号化の照合に失敗しました。もう一度お試しください。',version:'Code.gs と index.html を同じ版で再デプロイしてください。',permission:'GAS の実行権限を確認してください。',rpc:'GAS から応答を取得できません。「今すぐ更新」で確認してください。',response:'GAS の応答を読み取れません。「今すぐ更新」で確認してください。',quota:'GAS の利用上限に達しました。時間をおいて確認してください。',xlsx:'指定書式の写真付きExcel（.xlsx）を選んでください。記号版は使えません。',plainkey:'GASの設定が、合言葉をそのまま置く古い形に戻っています。管理者に確認してください。正しい変更なら、設定の「保存情報を消去」のあとにつなぎ直します。',noconn:'先に設定から接続してください。'}
+const errors={key:'合言葉が違います。',limit:'5分後に再試行してください。',setup:'管理者の初期設定が必要です（スクリプト プロパティ）。',input:'データ形式を確認してください。',missing:'対象の版が見つかりません。',busy:'他の処理が進行中です。再試行してください。',server:'GASの実行権限とドライブ設定を確認してください。',folder:'保存フォルダを非公開にしてください。',network:'接続できません。「GASで開く」をお試しください。',conflict:'他の人が先に更新しました。最新を取り直しました。',folderId:'保存先を開けません。FOLDER_ID と実行者のアクセス権を確認してください。',sharing:'保存フォルダの共有設定を確認できませんでした。',create:'ドライブに保存できません。書き込み権限と空き容量を確認してください。',manifest:'版の履歴を保存できません。スクリプト プロパティを確認してください。',decrypt:'この合言葉ではデータを開けません。管理者に確認してください。',adminkey:'更新の合言葉が、保存済みデータの鍵と一致しません。',newkeys:'初回は、閲覧用と別の8文字以上の更新の合言葉が必要です。',verify:'暗号化の照合に失敗しました。もう一度お試しください。',version:'Code.gs と index.html を同じ版で再デプロイしてください。',permission:'GAS の実行権限を確認してください。',rpc:'GAS から応答を取得できません。「今すぐ更新」で確認してください。',response:'GAS の応答を読み取れません。「今すぐ更新」で確認してください。',quota:'GAS の利用上限に達しました。時間をおいて確認してください。',xlsx:'Excelを読めませんでした。Excelで開いて保存し直してから、もう一度落としてください。',plainkey:'GASの設定が、合言葉をそのまま置く古い形に戻っています。管理者に確認してください。正しい変更なら、設定の「保存情報を消去」のあとにつなぎ直します。',noconn:'先に設定から接続してください。'}
 function report(e){if(typeof e==='string'||typeof e==='number')note(errors[e]?'［'+e+'］'+errors[e]:'処理できませんでした。［'+e+'］',true);else{console.error(e);note('処理できませんでした：'+(e&&e.message||e),true)}}
 
 /* ---------- 暗号（画面の中だけで行う）---------- */
@@ -275,13 +277,32 @@ function openZip(buf){
  }
  return {entries,bytes,dec}
 }
-async function openBook(buf){
+/* 読めない理由を、人が直せる言葉で投げる（why＝何がおかしいか、fix＝直し方、rows＝見出しの点検表） */
+const xlErr=(why,fix='',rows=[])=>Object.assign(new Error(why),{xl:true,why,fix,rows})
+const isPn=x=>/^品番[\/・]?品名$/.test(clean(x)),isSt=x=>/^(?:受注)?状況$/.test(clean(x))
+const relId=(e,k)=>[...e.attributes].find(a=>a.localName===k&&/relationships$/.test(a.namespaceURI||''))?.value
+const XLHEAD=['No.','L/O','車型','客先','品番/品名','企画数','形状','状況']
+async function openBook(buf,pick=''){
  const {entries,bytes,dec}=openZip(buf)
  async function xml(name){const x=new DOMParser().parseFromString(dec.decode(await bytes('xl/'+name)),'application/xml');if(x.querySelector('parsererror'))throw 'xlsx';return x}
  const has=n=>entries.has('xl/'+n),nodes=(x,t)=>Array.from(x.getElementsByTagNameNS('*',t))
  function strings(e){return nodes(e,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')}
  const ss=has('sharedStrings.xml')?nodes(await xml('sharedStrings.xml'),'si').map(strings):[]
- const sheet=await xml('worksheets/sheet1.xml'),cells=new Map(),refs=new Map()
+ const cells=new Map(),refs=new Map()
+ const text=c=>{const t=c.getAttribute('t'),v=nodes(c,'v')[0]?.textContent||'';return t==='s'?ss[+v]||'':t==='inlineStr'?strings(c):v}
+ // 見出しのあるシートを探す（シートの順番が変わっても、行が上下にずれても読めるように）
+ const tg=new Map(nodes(await xml('_rels/workbook.xml.rels'),'Relationship').map(e=>[e.getAttribute('Id'),e.getAttribute('Target').replace(/^\/xl\//,'')])),list=[]
+ for(const e of nodes(await xml('workbook.xml'),'sheet')){
+  const path=tg.get(relId(e,'id'));if(!path||!/^worksheets\//.test(path)||!has(path))continue
+  const x=await xml(path),top=new Map();for(const c of nodes(x,'c')){const m=c.getAttribute('r').match(/^([A-Z]+)(\d+)$/);if(!m||+m[2]>30)break;const t=text(c);if(clean(t))top.set(m[1]+m[2],t)}
+  const rows=Array.from({length:30},(_,i)=>i+1),old=rows.some(n=>clean(top.get('A'+n))==='明細記号'),at=old?0:[4,...rows].find(n=>n>=2&&isPn(top.get('E'+n))&&isSt(top.get('H'+n)))||0
+  list.push({name:e.getAttribute('name')||'',path,x,top,at,old,hidden:!!e.getAttribute('state')&&e.getAttribute('state')!=='visible'})
+ }
+ const good=list.filter(x=>x.at),seen=good.filter(x=>!x.hidden),cand=seen.length?seen:good
+ if(!good.length)throw noHead(list)
+ if(!pick&&cand.length>1)throw Object.assign(xlErr('受注の一覧のシートが '+cand.length+' つあります'),{choose:cand.map(x=>({name:x.name,n:nodes(x.x,'c').filter(c=>{const m=c.getAttribute('r').match(/^E(\d+)$/);return m&&+m[1]>x.at&&clean(text(c))}).length}))})
+ const use=pick?good.find(x=>x.name===pick)||cand[0]:cand[0],sheet=use.x,shift=use.at-4
+ if(shift){const mv=r=>r.replace(/\d+/g,n=>Math.max(0,+n-shift));for(const c of nodes(sheet,'c'))c.setAttribute('r',mv(c.getAttribute('r')));for(const m of nodes(sheet,'mergeCell'))m.setAttribute('ref',mv(m.getAttribute('ref')))}
  const sx=await xml('styles.xml'),styles=nodes(nodes(sx,'cellXfs')[0],'xf'),loose=[]
  const codes={1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',37:'#,##0;(#,##0)',38:'#,##0;(#,##0)',39:'#,##0.00;(#,##0.00)',40:'#,##0.00;(#,##0.00)'}
  for(const x of nodes(sx,'numFmt'))if(x.parentNode.localName==='numFmts')codes[x.getAttribute('numFmtId')]=x.getAttribute('formatCode')
@@ -290,7 +311,7 @@ async function openBook(buf){
   const n=+val,d=(m[2]||'').length,par=n<0&&/\(/.test(b);return (par?'(':'')+(par?-n:n).toLocaleString('ja-JP',{useGrouping:!!m[1],minimumFractionDigits:d,maximumFractionDigits:d})+(par?')':'')
  }
  for(const c of nodes(sheet,'c')){
-  const ref=c.getAttribute('r');if(!/^(?:[A-Z]|[AB][A-Z])\d+$/.test(ref))continue
+  const ref=c.getAttribute('r');if(!/^(?:[A-Z]|[AB][A-Z])[1-9]\d*$/.test(ref))continue
   let val=nodes(c,'v')[0]?.textContent||'',type=c.getAttribute('t')
   if(type==='s')val=ss[+val]||''
   if(type==='inlineStr')val=strings(c)
@@ -315,33 +336,46 @@ async function openBook(buf){
   const v=cells.get(a[1]+r1);if(!v)continue
   for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)if(!(r===r1&&c===c1)&&!cells.get(letters[c]+r))cells.set(letters[c]+r,v)
  }
- if(clean(cells.get('E4'))!=='品番/品名'||clean(cells.get('H4'))!=='状況'||cells.get('A4')==='明細記号')throw 'xlsx'
- return {sheet,cells,refs,has,xml,bytes,nodes}
+ return {sheet,cells,refs,has,xml,bytes,nodes,use:{name:use.name,path:use.path,shift,at:use.at,many:list.length>1}}
 }
-async function readOriginal(buf){
- const {sheet,cells,refs,has,xml,bytes,nodes}=await openBook(buf)
+/* 見出しが見つからないとき：どの見出しが、どこにあって、何が違うかを点検表にする */
+function noHead(list){
+ if(!list.length)return xlErr('このExcelには、読めるシートがありません','Excelで開き、「名前を付けて保存」で「Excel ブック（*.xlsx）」を選んで保存し直してください。')
+ if(list.some(x=>x.old))return xlErr('古い「記号版」のExcelです','写真付きの原本（新規受注状況）を選んでください。')
+ let best=null
+ for(const x of list)for(let n=1;n<=30;n++){const score=XLHEAD.filter((h,i)=>[...x.top].some(([k,v])=>k.replace(/\D+/,'')===String(n)&&(i===4?isPn(v):i===7?isSt(v):clean(v)===clean(h)))).length;if(score&&(!best||score>best.score))best={x,n,score}}
+ if(!best||best.score<2)return xlErr('受注の一覧ではないExcelのようです（「品番/品名」「状況」の見出しがありません）','ファイルを取りちがえていないか確認してください。書類（見積・生産準備計画書など）は、青い枠へ落とします。',list.slice(0,6).map(x=>['シート「'+x.name+'」','見出しが見つかりません','bad']))
+ const {x,n}=best,rows=XLHEAD.map((h,i)=>{const c=letters[i],v=x.top.get(c+n)||'',fit=i===4?isPn(v):i===7?isSt(v):clean(v)===clean(h),must=i===4||i===7,el=[...x.top].find(([k,t])=>k.replace(/\D+/,'')===String(n)&&(i===4?isPn(t):i===7?isSt(t):clean(t)===clean(h)))?.[0];return [(fit?'✔ ':must?'✖ ':'・ ')+c+n+'　'+h,fit?'合っています':'今は「'+(one(v)||'空欄')+'」'+(el?'（'+h+' は '+el+' にあります）':''),fit||!must?'':'bad']})
+ const wrong=rows.filter(r=>r[2]),pn=[...x.top].find(([k,v])=>k.replace(/\D+/,'')===String(n)&&isPn(v))?.[0],moved=pn&&pn[0]!=='E'?colIx(pn.replace(/\d+/,''))-4:0
+ return xlErr('見出しの場所か名前が違います\n（シート「'+x.name+'」の '+n+' 行目）',moved>0?'「品番/品名」が '+moved+' 列右へずれています。左側（A〜E列）に増えた列を削除するか、I列より右へ移してから保存してください。':moved<0?'「品番/品名」が '+(-moved)+' 列左へずれています。左側（A〜D列）の、無くなった列を戻してから保存してください。':'下の表の ✖ のセルを、書いてある見出しの名前に直してから保存してください。',rows.length&&wrong.length?rows:[])
+}
+async function readOriginal(buf,pick=''){
+ const {sheet,cells,refs,has,xml,bytes,nodes,use}=await openBook(buf,pick),bad=[] // bad＝読めない写真（写真だけ飛ばして知らせる）
+ const miss=(row,why)=>bad.push([row,typeof why==='string'&&why!=='xlsx'?why:'写真のデータを読めません'])
  const pics=new Map(),groups=new Map(),made=new Map(),out=[]
- const attr=(e,k)=>e.getAttribute(k),rid=(e,k)=>e.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships',k)
+ const attr=(e,k)=>e.getAttribute(k),rid=relId
  async function relations(path){return new Map(nodes(await xml(path),'Relationship').map(e=>[attr(e,'Id'),attr(e,'Target')]))}
  async function add(row,target){
-  if(!target||!/^(?:\.\.\/|\/xl\/)media\/[\w.-]+\.(png|jpg|jpeg|gif|webp)$/i.test(target))throw 'xlsx'
+  if(!target||!/^(?:\.\.\/|\/xl\/)media\/[\w.-]+\.(png|jpg|jpeg|gif|webp)$/i.test(target))throw !target||/^(?:https?|file):/i.test(target)?'リンクの写真（Excelの中に入っていない）':(target.split('.').pop()||'').toUpperCase().slice(0,5)+'形式の写真'
   let o=made.get(target)
-  if(!o){const bin=await bytes('xl/media/'+target.split('/').pop());o={id:(await sha(bin)).slice(0,16),blob:new Blob([bin],{type:'image/'+target.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg')})};made.set(target,o)}
+  if(!o){const bin=await bytes('xl/media/'+target.split('/').pop());o={id:(await sha(bin)).slice(0,16),blob:new Blob([bin],{type:'image/'+target.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg')})};await createImageBitmap(o.blob).then(m=>m.close(),()=>{throw '壊れている写真'});made.set(target,o)}
   if(!pics.has(row))pics.set(row,[]);pics.get(row).push(o)
  }
- if(refs.size){
+ if(refs.size)try{
   const md=await xml('metadata.xml'),value=nodes(nodes(md,'valueMetadata')[0],'bk'),future=nodes(md,'rvb')
   const rich=nodes(await xml('richData/rdrichvalue.xml'),'rv'),rels=nodes(await xml('richData/richValueRel.xml'),'rel'),paths=await relations('richData/_rels/richValueRel.xml.rels')
-  for(const [row,id] of refs){
+  for(const [row,id] of refs)try{
    const index=+attr(nodes(value[id],'rc')[0],'v'),rv=+attr(future[index],'i'),rel=+nodes(rich[rv],'v')[0].textContent
    await add(row,paths.get(rid(rels[rel],'id')))
-  }
- }
- if(has('drawings/drawing1.xml')){
-  const paths=await relations('drawings/_rels/drawing1.xml.rels')
-  for(const e of (await xml('drawings/drawing1.xml')).documentElement.children){
-   const from=nodes(e,'from')[0],pic=nodes(e,'blip')[0]
-   if(from&&pic&&+nodes(from,'col')[0].textContent===6)await add(+nodes(from,'row')[0].textContent+1,paths.get(rid(pic,'embed')))
+  }catch(e){miss(row,e)}
+ }catch(e){for(const row of refs.keys())miss(row,e)}
+ // 図形として貼った写真：このシートの図形ファイルを、つながりから探す
+ const srel='worksheets/_rels/'+use.path.split('/').pop()+'.rels',dws=has(srel)?[...await relations(srel)].map(x=>x[1]).filter(x=>/drawings\/[^/]+\.xml$/.test(x)&&!/vml/i.test(x)).map(x=>'drawings/'+x.split('/').pop()):[]
+ for(const dw of dws)if(has(dw)){
+  const rp=dw.replace('drawings/','drawings/_rels/')+'.rels',paths=has(rp)?await relations(rp):new Map()
+  for(const e of (await xml(dw)).documentElement.children){
+   const from=nodes(e,'from')[0],pic=nodes(e,'blip')[0];if(!from||!pic||+nodes(from,'col')[0].textContent!==6)continue
+   const row=+nodes(from,'row')[0].textContent+1-use.shift;try{await add(row,paths.get(rid(pic,'embed')))}catch(x){miss(row,x)}
   }
  }
  for(const m of nodes(sheet,'mergeCell')){
@@ -350,30 +384,40 @@ async function readOriginal(buf){
  }
  const ends=Array.from(cells.keys()).filter(k=>k[0]==='E'&&clean(cells.get(k))).map(k=>Number(k.slice(1)))
  const end=Math.max(...ends)
- if(!ends.length||end<5||end>3004)throw 'xlsx'
+ if(!ends.length||end<5)throw xlErr('見出しの下に、明細が1件もありません（E列「品番/品名」が全部空欄）','正しいファイルか、明細が入っているシートか確認してください。')
+ if(end>3004)throw xlErr('E列の '+(end+use.shift)+' 行目に「'+one(cells.get('E'+end)).slice(0,20)+'」が入っています。明細は3000行までです','表から離れた場所の文字を消してから保存してください。')
  let nc=15;for(const [k,v] of cells){const m=k.match(/^([A-Z]+)(\d+)$/);if(clean(v)&&(+m[2]===3||+m[2]===4||+m[2]>=5&&+m[2]<=end))nc=Math.max(nc,colIx(m[1])+1)}
  for(let row=5;row<=end;row++){const g=groups.get(row);out.push({row,pics:pics.get(g||row)||[],v:letters.slice(0,nc).map(c=>cells.get(c+row)||'')})}
  const head={};for(const [k,v] of cells)if(/^[A-Z]+[234]$/.test(k)&&v)head[k]=v
- return {out,head,nc}
+ return {out,head,nc,use,bad:bad.filter(([r])=>r>=5&&r<=end).map(([r,w])=>[r+use.shift,w])}
 }
 const itemKey=(e,pn)=>[e[0],e[1],pn].map(x=>clean(x).toUpperCase()).join('|')
-async function parseExcel(file){
- if(!file||!/\.xlsx$/i.test(file.name)||file.size>50000000)throw 'xlsx'
- const {out,head,nc}=await readOriginal(await file.arrayBuffer())
+const RESAVE='Excelで開き、「名前を付けて保存」で「Excel ブック（*.xlsx）」を選んで保存し直してください。'
+async function parseExcel(file,pick=''){
+ if(/^~\$/.test(file.name))throw xlErr('Excelが作業中に作る、一時ファイルです','名前の先頭に「~$」が付いていない、元のファイルを選んでください。')
+ if(!/\.xlsx$/i.test(file.name))throw xlErr('ファイルの種類が違います（'+(file.name.match(/\.[^.]+$/)?.[0]||'拡張子なし')+'）',/\.xls[mb]?$/i.test(file.name)?RESAVE:'受注の一覧は、.xlsx のExcelを選んでください。')
+ if(file.size>50000000)throw xlErr('ファイルが大きすぎます（'+Math.round(file.size/1e6)+'MB。50MBまで）','写真を「図の圧縮」で小さくしてから保存してください。')
+ let buf;try{buf=await file.arrayBuffer()}catch{throw xlErr('ファイルを開けません。読んでいる間に、ほかの人が保存したか、サーバーとの通信が切れました','ファイルをデスクトップへコピーしてから、コピーした方を落としてください。')}
+ const h=new Uint8Array(buf,0,Math.min(4,buf.byteLength)),raw=()=>new TextDecoder('utf-16le').decode(buf.slice(0,buf.byteLength&~1))
+ if(!buf.byteLength)throw xlErr('中身が空のファイルです（0バイト）','コピーや保存が終わってから、もう一度落としてください。')
+ if(h[0]===0xd0&&h[1]===0xcf)throw /EncryptedPackage/.test(raw())?xlErr('パスワードか、社外秘などの保護が付いたExcelです','Excelで開き、「ファイル」→「情報」→「ブックの保護」でパスワードを外してから保存してください。'):xlErr('古い形式のExcelです（名前だけが .xlsx になっています）',RESAVE)
+ if(h[0]!==0x50||h[1]!==0x4b)throw xlErr('中身がExcelではありません',RESAVE)
+ let got;try{got=await readOriginal(buf,pick)}catch(e){if(e?.xl)throw e;console.error(e);throw xlErr('ファイルが壊れているか、対応していない形で保存されています',RESAVE+'\n直らないときは、デスクトップへコピーしてから、もう一度落としてください。',[['くわしい内容',String(e?.message||e).slice(0,120),'']])}
+ const {out,head,nc,use,bad}=got
  const items=[],errs=[],seen=new Map();let car='',cu='',lo=''
  for(const r of out){
   const v=r.v.map((s,i)=>i===6?'':String(s).trim())
   if(!v.some(Boolean)&&!r.pics.length)continue
   if(clean(v[1]))lo=v[1];if(clean(v[2]))car=v[2];if(clean(v[3]))cu=v[3]   // 空欄は上の行と同じ（L/O・車型・客先）
-  if(!clean(v[4])){errs.push(r.row+'行目　品番/品名が空欄です');continue}
+  if(!clean(v[4])){errs.push(r.row+use.shift+'行目　品番/品名が空欄です');continue}
   const e=[car,cu,lo],k=itemKey(e,v[4])
-  if(seen.has(k)){errs.push(r.row+'行目　'+seen.get(k)+'行目と同じ車型・客先・品番/品名です');continue}
+  if(seen.has(k)){errs.push(r.row+use.shift+'行目　'+(seen.get(k)+use.shift)+'行目と同じ車型・客先・品番/品名です');continue}
   seen.set(k,r.row)
   const bins=[],ids=new Set();for(const o of r.pics)if(!ids.has(o.id)){ids.add(o.id);bins.push(o)}
   items.push({k,v,e,bins,row:r.row})
  }
- if(!items.length&&!errs.length)throw 'xlsx'
- return {items,errs,head,nc}
+ if(!items.length&&!errs.length)throw xlErr('読み取れる明細がありません','正しいファイルか確認してください。')
+ return {items,errs,head,nc,bad,src:{...use,name_:use.name,name:file.name,mod:file.lastModified}}
 }
 
 /* ---------- 差分の確認（登録前に必ず見せる）---------- */
@@ -400,9 +444,14 @@ function review(batch,msg=''){
  const items=adopt(batch),p=plan(items,batch),kept=items.filter(x=>x.kept?.length),hd=keepHead(batch.head),hc=headDiff(hd.head)
  const lines=[],dm=drawMap()
  if(msg)lines.push([msg,'bad'])
+ const src=batch.src,when=t=>new Date(t).toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+ lines.push(['📄 '+src.name+'　最終保存 '+when(src.mod)+(src.many?'　シート「'+src.name_+'」':''),'b'])
+ if(data.imported&&data.rows.length&&src.mod<Date.parse(data.imported)-60000)lines.push(['⚠ 今の一覧を取り込んだ時（'+when(data.imported)+'）より、前に保存されたExcelです。古いファイルではないか確認してください。','bad'])
+ if(src.shift)lines.push(['見出しが '+src.at+' 行目にあったので、行を合わせて読みました。',''])
  lines.push(['新規 '+p.add.length+' 件　上書き '+p.upd.length+' 件　変更なし '+p.same.length+' 件　削除 '+p.gone.length+' 件　エラー '+batch.errs.length+' 件','b'])
  lines.push(['一覧をこのExcelの内容に全部入れ替えます（'+data.rows.length+' 件 → '+items.length+' 件）。Excelの行数と合っているか確認してください。',''])
  batch.errs.forEach(e=>lines.push(['✖ '+e+'（登録しません）','bad']))
+ if(batch.bad.length)lines.push(['⚠ 読めない写真が '+batch.bad.length+' 枚あります。明細は登録できますが、この写真は出ません。Excelの写真を切り取り、「形式を選択して貼り付け」→「図（PNG）」で貼り直すと読めます。','bad'],...batch.bad.slice(0,30).map(([r,w])=>['　'+r+'行目　'+w,'bad']))
  if(p.gone.length){
   lines.push(['⚠ このExcelに無い明細 '+p.gone.length+' 件を消します（まちがえたら「履歴」から戻せます）。','bad'])
   const g=document.createElement('details'),s=document.createElement('summary');s.textContent='消える明細を見る（'+p.gone.length+' 件）';g.append(s);g.open=p.gone.length<=10
@@ -424,7 +473,7 @@ function review(batch,msg=''){
  p.upd.slice(0,200).forEach(x=>lines.push(['✎ 上書き　'+x.label+'　'+x.ch.join('、'),'']))
  const meta=JSON.stringify([data.nc||15,data.head])!==JSON.stringify([batch.nc,hd.head]),fixE=items.some(x=>{const r=data.rows.find(y=>y.k===(x.from||x.k));return r&&JSON.stringify([r.v,r.e])!==JSON.stringify([x.v,x.e])})
  const n=items.length&&(p.add.length+p.upd.length+p.gone.length+hc.length+(p.order||meta||fixE?1:0))
- modal('第'+ver+'版への登録確認',lines,n?{action:'import',base:ver,items,head:hd.head,nc:batch.nc,batch,summary:'入れ替え：追加 '+p.add.length+' ／ 更新 '+p.upd.length+' ／ 削除 '+p.gone.length+(kept.length?' ／ 手直し維持 '+kept.length:'')}:null,n?'全部入れ替える':'')
+ modal('第'+ver+'版への登録確認',lines,n?{action:'import',base:ver,items,head:hd.head,nc:batch.nc,batch,gone:p.gone.length,from:data.rows.length,summary:'入れ替え：追加 '+p.add.length+' ／ 更新 '+p.upd.length+' ／ 削除 '+p.gone.length+(kept.length?' ／ 手直し維持 '+kept.length:'')}:null,n?'全部入れ替える':'')
 }
 
 /* ---------- 版を作る ---------- */
@@ -479,6 +528,7 @@ $('commit').onclick=()=>run(async()=>{
  let bad=false
  if(!wk){alert('更新の合言葉を入力してください。');return}
  if(wkMem&&sure[op.action]&&!confirm(sure[op.action]))return
+ if(op.action==='import'&&op.gone&&!confirm('一覧の '+op.from+' 件のうち、'+op.gone+' 件が消えます。\nファイル：'+op.batch.src.name+'\n\nこのExcelに入れ替えてよろしいですか？')){$('write').value=wkMem?'':wk;return}
  try{
   let res
   if(op.action==='rekey'){await rekey(op,wk);return}
@@ -831,7 +881,27 @@ $('remember').onchange=()=>{cfg.remember=$('remember').checked;if(cfg.url!==unde
 /* ---------- Excelの追加・上書き / ダウンロード ---------- */
 $('import').onclick=()=>$('file').click()
 $('file').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl)take(fl)}
-function take(file){if(kindByName(file.name))return takeDraws([file]);run(async()=>{if(!connected)throw 'noconn';note('Excelを確認しています…');review(await parseExcel(file));note('内容を確認しました。ボタンを押すまでデータは変わりません。')})}
+function take(file){if(kindByName(file.name))return takeDraws([file]);run(async()=>{if(!connected)throw 'noconn';note('Excelを確認しています…');await readTake(file)})}
+async function readTake(file,pick=''){
+ let b;try{b=await parseExcel(file,pick)}catch(e){if(!e?.xl)throw e;return xlStop(file,e)}
+ review(b);note('内容を確認しました。ボタンを押すまでデータは変わりません。')
+}
+/* 読めないとき：何がおかしいか・どう直すかを、その場に大きく出す。一覧は変わっていないことも必ず伝える */
+function xlStop(file,e){
+ if(e.choose){
+  note('どのシートを使うか選んでください。');const w=mkEl('div');e.choose.forEach(x=>{const b=mkEl('button','「'+x.name+'」　'+x.n+' 行','big1');b.style.margin='.3em 0';b.onclick=()=>run(()=>readTake(file,x.name));w.append(b)})
+  return modal('どのシートを使いますか',[['📄 '+file.name,'b'],[e.why+'。取りちがえを防ぐため、選んでください。',''],w])
+ }
+ note('このExcelは登録できません：'+e.why,true)
+ const out=[['📄 '+file.name+(file.lastModified?'　最終保存 '+new Date(file.lastModified).toLocaleString('ja-JP'):''),'b'],mkEl('div','✖ '+e.why,'xe')]
+ if(e.fix)out.push(mkEl('div','▶ 直し方\n'+e.fix,'fixit'))
+ out.push(['今の一覧（'+data.rows.length+' 件）は、変わっていません。','b'])
+ const row=mkEl('div','','row'),re=mkEl('button','直したExcelを選ぶ','go'),cp=mkEl('button','この内容をコピー');re.style.minHeight=cp.style.minHeight='3em';re.onclick=()=>{$('modal').close();$('file').click()}
+ cp.onclick=async()=>{const t=[VER,file.name+'（'+file.size+'バイト）','✖ '+e.why,'▶ '+e.fix,...e.rows.map(r=>r[0]+'：'+r[1])].join('\n');try{await navigator.clipboard.writeText(t);cp.textContent='✔ コピーしました'}catch{cp.textContent='コピーできません（画面を撮ってください）'}}
+ row.append(re,cp);out.push(row)
+ if(e.rows.length){const kv=mkEl('div','','kv');kv.style.gridTemplateColumns='11em 1fr';e.rows.forEach(([a,b,c])=>{const l=mkEl('span',a),r=mkEl('span',b);l.style.color='#000';if(c)l.style.cssText=r.style.cssText='color:#ab331c;font-weight:bold';kv.append(l,r)});out.push(kv)}
+ modal('このExcelは登録できません',out)
+}
 let dragN=0
 addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){dragN++;$('over').hidden=false;$('import').classList.add('on');$('importD').classList.add('on')}})
 addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('over').hidden=true;$('import').classList.remove('on');$('importD').classList.remove('on')}})
